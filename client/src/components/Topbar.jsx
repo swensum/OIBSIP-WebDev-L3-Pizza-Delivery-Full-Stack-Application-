@@ -16,7 +16,7 @@ export default function Topbar() {
     else next.delete('q')
     setParams(next, { replace: true })
   }
-
+const openCart = useCartStore((s) => s.openCart)
   const toggleTheme = () => {
     const next = theme === 'dark' ? 'light' : 'dark'
     applyTheme(next)
@@ -40,7 +40,7 @@ export default function Topbar() {
         />
       </label>
 
-      <button className={iconBtn} aria-label={`Cart, ${count} items`} title="Cart">
+      <button onClick={openCart} className={iconBtn} aria-label={`Cart, ${count} items`} title="Cart">
         <ShoppingBag size={18} />
         {count > 0 && (
           <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-tomato px-1 text-[11px] font-bold text-white">

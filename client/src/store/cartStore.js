@@ -5,12 +5,24 @@ import { create } from 'zustand'
 export const TAX_PERCENT = 5
 export const DELIVERY_FEE = 40
 
-// One cart line = one pizza in one size. Same pizza + same size increases qty.
 const lineKey = (pizzaId, size) => `${pizzaId}:${size}`
+
+// Pure function so any component can compute totals from items + mode.
+export function computeTotals(items, mode) {
+  const subtotal = items.reduce((sum, i) => sum + i.unitPrice * i.qty, 0)
+  const tax = Math.round((subtotal * TAX_PERCENT) / 100)
+  const delivery = items.length > 0 && mode === 'delivery' ? DELIVERY_FEE : 0
+  const discount = 0 // coupons come in a later phase
+  return { subtotal, tax, delivery, discount, total: subtotal + tax + delivery - discount }
+}
 
 export const useCartStore = create((set, get) => ({
   items: [], // { key, pizzaId, name, size, unitPrice, qty, image }
   mode: 'delivery', // 'delivery' or 'pickup'
+  isOpen: false, // cart drawer
+
+  openCart: () => set({ isOpen: true }),
+  closeCart: () => set({ isOpen: false }),
 
   addItem: (pizza, size = 'M') =>
     set((state) => {
@@ -51,15 +63,7 @@ export const useCartStore = create((set, get) => ({
 
   clear: () => set({ items: [] }),
 
-  // Derived numbers for the order summary panel.
-  totals: () => {
-    const { items, mode } = get()
-    const subtotal = items.reduce((sum, i) => sum + i.unitPrice * i.qty, 0)
-    const tax = Math.round((subtotal * TAX_PERCENT) / 100)
-    const delivery = items.length > 0 && mode === 'delivery' ? DELIVERY_FEE : 0
-    const discount = 0 // coupons come in a later phase
-    return { subtotal, tax, delivery, discount, total: subtotal + tax + delivery - discount }
-  },
+  totals: () => computeTotals(get().items, get().mode),
 
   count: () => get().items.reduce((sum, i) => sum + i.qty, 0),
 }))
