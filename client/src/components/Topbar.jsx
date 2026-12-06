@@ -28,7 +28,7 @@ export default function Topbar() {
 
   return (
     <header className="sticky top-0 z-30 flex items-center gap-3 border-b border-line bg-bg/80 px-4 py-3 backdrop-blur-md md:px-6">
-      <label className="flex h-11 flex-1 items-center gap-3 rounded-full border border-line bg-surface px-4 focus-within:border-gold">
+      <label className="flex h-11 flex-1 items-center gap-3 rounded-full border border-line bg-surface px-4 transition-shadow focus-within:border-gold focus-within:ring-2 focus-within:ring-gold/25">
         <Search size={18} className="text-muted" aria-hidden />
         <input
           type="search"
