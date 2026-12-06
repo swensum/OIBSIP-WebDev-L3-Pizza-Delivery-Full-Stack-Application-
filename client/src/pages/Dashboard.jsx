@@ -4,6 +4,7 @@ import { motion } from 'framer-motion'
 import { Pizza, SearchX } from 'lucide-react'
 import PizzaCard from '../components/PizzaCard.jsx'
 import { filters, pizzas } from '../data/pizzas.js'
+import CategoryTabs from '../components/CategoryTabs.jsx'
 
 export default function Dashboard() {
   const [params] = useSearchParams()
@@ -44,25 +45,9 @@ export default function Dashboard() {
       {/* Filters */}
       <section>
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-          <h2 className="font-display text-2xl font-bold">Our pizzas</h2>
-          <div className="flex flex-wrap gap-2" role="tablist" aria-label="Filter pizzas">
-            {filters.map((f) => (
-              <button
-                key={f.key}
-                role="tab"
-                aria-selected={active === f.key}
-                onClick={() => setActive(f.key)}
-                className={`rounded-full border px-4 py-1.5 text-sm font-medium transition-colors ${
-                  active === f.key
-                    ? 'border-tomato bg-tomato text-white'
-                    : 'border-line text-muted hover:text-ink'
-                }`}
-              >
-                {f.label}
-              </button>
-            ))}
-          </div>
-        </div>
+  <h2 className="font-display text-2xl font-bold">Our pizzas</h2>
+  <CategoryTabs items={filters} active={active} onChange={setActive} />
+</div>
 
         {/* Grid */}
         {visible.length > 0 ? (
