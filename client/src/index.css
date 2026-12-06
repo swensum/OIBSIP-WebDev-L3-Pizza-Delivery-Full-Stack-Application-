@@ -1,0 +1,62 @@
+@import 'tailwindcss';
+
+/* Forno design tokens: warm, dark, food-first. The light theme swaps surfaces to cream. */
+:root {
+  --bg: #14110f;
+  --surface: #1e1a17;
+  --surface-2: #28221e;
+  --border: #3a322c;
+  --text: #fff6e9;
+  --muted: #b9ab9a;
+  --tomato: #e63b2e;
+  --basil: #2f9e5b;
+  --gold: #f5b841;
+}
+
+:root[data-theme='light'] {
+  --bg: #fff8ee;
+  --surface: #ffffff;
+  --surface-2: #fdf0dc;
+  --border: #ecdcc2;
+  --text: #2a211a;
+  --muted: #7a6a58;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--border);
+  --color-ink: var(--text);
+  --color-muted: var(--muted);
+  --color-tomato: var(--tomato);
+  --color-basil: var(--basil);
+  --color-gold: var(--gold);
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-sans: 'Inter', system-ui, sans-serif;
+}
+
+html {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+}
+
+:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
