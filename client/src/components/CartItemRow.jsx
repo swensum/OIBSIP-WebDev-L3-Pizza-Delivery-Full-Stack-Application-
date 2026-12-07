@@ -27,7 +27,14 @@ export default function CartItemRow({ item }) {
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
             <p className="truncate font-semibold leading-tight">{item.name}</p>
-            <p className="text-xs text-muted">Size {item.size} · ₹{item.unitPrice} each</p>
+            {item.details ? (
+  <>
+    <p className="line-clamp-2 text-xs text-muted">{item.details}</p>
+    <p className="text-xs text-muted">₹{item.unitPrice} each</p>
+  </>
+) : (
+  <p className="text-xs text-muted">Size {item.size} · ₹{item.unitPrice} each</p>
+)}
           </div>
           <button
             onClick={() => removeItem(item.key)}
