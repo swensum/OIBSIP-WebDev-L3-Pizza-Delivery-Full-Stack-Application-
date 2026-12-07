@@ -48,7 +48,30 @@ export const useCartStore = create((set, get) => ({
         ],
       }
     }),
-
+ addCustom: (custom) =>
+    set((state) => {
+      const key = `custom:${custom.signature}`
+      const existing = state.items.find((i) => i.key === key)
+      if (existing) {
+        return { items: state.items.map((i) => (i.key === key ? { ...i, qty: i.qty + 1 } : i)) }
+      }
+      return {
+        items: [
+          ...state.items,
+          {
+            key,
+            pizzaId: 'custom',
+            name: 'Custom pizza',
+            size: 'Custom',
+            unitPrice: custom.unitPrice,
+            qty: 1,
+            image: null,
+            details: custom.details, // text shown in the cart
+            config: custom.config, // ids, sent to the server at checkout
+          },
+        ],
+      }
+    }),
   // Changes quantity by +1 or -1. Reaching 0 removes the line.
   changeQty: (key, delta) =>
     set((state) => ({
