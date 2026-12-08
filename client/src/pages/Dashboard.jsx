@@ -5,12 +5,14 @@ import { Pizza, SearchX } from 'lucide-react'
 import PizzaCard from '../components/PizzaCard.jsx'
 import { filters, pizzas } from '../data/pizzas.js'
 import CategoryTabs from '../components/CategoryTabs.jsx'
+import OrderTracker from '../components/OrderTracker.jsx'
+import { STATUS_LABEL, useOrderStore } from '../store/orderStore.js'
 
 export default function Dashboard() {
   const [params] = useSearchParams()
   const [active, setActive] = useState('all')
   const q = (params.get('q') || '').trim().toLowerCase()
-
+const activeOrder = useOrderStore((s) => s.orders.find((o) => o.status !== 'delivered'))
   const visible = useMemo(
     () =>
       pizzas.filter((p) => {
@@ -72,10 +74,22 @@ export default function Dashboard() {
         )}
       </section>
 
-      {/* Placeholder for Phase 5: live order tracker */}
-      <section className="rounded-2xl border border-dashed border-line p-6 text-center text-sm text-muted">
-        Your live order status will appear here (Order Received → In Kitchen → Sent to Delivery).
-      </section>
+    {activeOrder && (
+  <section className="rounded-2xl border border-line bg-surface p-5">
+    <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
+      <div>
+        <p className="text-xs font-semibold uppercase tracking-widest text-gold">Live order</p>
+        <h2 className="font-display text-xl font-bold">
+          #{activeOrder.id} · {STATUS_LABEL[activeOrder.status]}
+        </h2>
+      </div>
+      <Link to="/app/orders" className="text-sm font-semibold text-gold underline-offset-4 hover:underline">
+        View details
+      </Link>
+    </div>
+    <OrderTracker status={activeOrder.status} mode={activeOrder.mode} />
+  </section>
+)}
     </div>
   )
 }

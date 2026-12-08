@@ -5,6 +5,7 @@ import toast from 'react-hot-toast'
 import OptionCard from '../components/OptionCard.jsx'
 import { useCartStore } from '../store/cartStore.js'
 import { bases, cheeses, sauces, veggies } from '../data/ingredients.js'
+import PizzaPreview from '../components/PizzaPreview.jsx'
 
 const STEPS = [
   { key: 'base', label: 'Base', title: 'Choose your base', hint: 'The foundation of your pizza.', options: bases },
@@ -76,6 +77,15 @@ export default function Builder() {
     { label: 'Sauce', value: sauce?.name, price: sauce?.price },
     { label: 'Cheese', value: cheese?.name, price: cheese?.price },
   ]
+  const stageText = !pick.base
+  ? 'Your board is ready. Start with a base.'
+  : !pick.sauce
+    ? 'Dough is rolled out. Now the sauce.'
+    : !pick.cheese
+      ? 'Sauce is spread. Time for cheese.'
+      : pick.veggies.length === 0
+        ? 'Cheese is melted. Add some veggies, or go plain.'
+        : 'Looking delicious. Ready for the oven.'
 
   return (
     <div className="mx-auto max-w-6xl">
@@ -125,9 +135,23 @@ export default function Builder() {
         })}
       </ol>
 
-      <div className="mt-8 grid gap-6 lg:grid-cols-[1fr_340px]">
+     <div className="mt-8 grid gap-6 lg:grid-cols-[1fr_340px]">
+        {/* Live pizza */}
+<div className="lg:col-start-2 lg:row-start-1">
+  <div className="rounded-2xl border border-line bg-surface p-4">
+    <PizzaPreview
+      baseId={pick.base}
+      sauceId={pick.sauce}
+      cheeseId={pick.cheese}
+      veggieIds={pick.veggies}
+    />
+    <p className="mt-3 text-center text-sm font-medium text-muted" aria-live="polite">
+      {stageText}
+    </p>
+  </div>
+</div>
         {/* Options */}
-        <section>
+      <section className="lg:col-start-1 lg:row-span-2 lg:row-start-1">
           <AnimatePresence mode="wait">
             <motion.div
               key={step}
@@ -182,7 +206,7 @@ export default function Builder() {
         </section>
 
         {/* Live summary */}
-        <aside className="h-fit rounded-2xl border border-line bg-surface p-5 lg:sticky lg:top-24">
+        <aside className="h-fit rounded-2xl border border-line bg-surface p-5 lg:col-start-2 lg:row-start-2">
           <h2 className="font-display text-xl font-bold">Your pizza</h2>
 
           <ul className="mt-4 space-y-3 text-sm">

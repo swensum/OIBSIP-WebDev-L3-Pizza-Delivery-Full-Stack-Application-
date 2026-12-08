@@ -6,6 +6,7 @@ import ComingSoon from './pages/ComingSoon.jsx'
 import Dashboard from './pages/Dashboard.jsx'
 import Checkout from './pages/Checkout.jsx'
 import Builder from './pages/Builder.jsx'
+import Orders from './pages/Orders.jsx'
 export default function App() {
   return (
     <Routes>
@@ -23,7 +24,7 @@ export default function App() {
         <Route index element={<Dashboard />} />
         <Route path="checkout" element={<Checkout />} />
        <Route path="build" element={<Builder />} />
-        <Route path="orders" element={<ComingSoon title="My orders" phase="Phase 4 and 5" />} />
+        <Route path="orders" element={<Orders />} />
         <Route path="profile" element={<ComingSoon title="Profile" phase="Phase 2" />} />
       </Route>
 
