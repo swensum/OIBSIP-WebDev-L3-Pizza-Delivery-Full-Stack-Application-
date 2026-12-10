@@ -1,25 +1,30 @@
-import http from 'http';
-import { Server as SocketServer } from 'socket.io';
-import { env } from './config/env.js';
-import { connectDB } from './config/db.js';
-import { createApp } from './app.js';
+import http from 'http'
+import mongoose from 'mongoose'
+import app from './app.js'
+import { env } from './config/env.js'
+import { connectDB } from './config/db.js'
 
-async function main() {
-  await connectDB();
+async function start() {
+  await connectDB()
 
-  const app = createApp();
-  const server = http.createServer(app);
-
-  // Socket.IO is attached now; auth and rooms are added in the realtime phase.
-  const io = new SocketServer(server, { cors: { origin: env.clientUrl, credentials: true } });
-  app.set('io', io);
-
+  const server = http.createServer(app) // Socket.io will attach to this server later
   server.listen(env.port, () => {
-    console.log(`Forno API running on http://localhost:${env.port} (${env.nodeEnv})`);
-  });
+    console.log(`API running on http://localhost:${env.port}/api/v1`)
+  })
+
+  // Shut down cleanly when the process is stopped
+  const shutdown = async (signal) => {
+    console.log(`${signal} received, shutting down`)
+    server.close(async () => {
+      await mongoose.connection.close()
+      process.exit(0)
+    })
+  }
+  process.on('SIGINT', () => shutdown('SIGINT'))
+  process.on('SIGTERM', () => shutdown('SIGTERM'))
 }
 
-main().catch((err) => {
-  console.error('Failed to start server:', err.message);
-  process.exit(1);
-});
+start().catch((err) => {
+  console.error('Failed to start server:', err.message)
+  process.exit(1)
+})
