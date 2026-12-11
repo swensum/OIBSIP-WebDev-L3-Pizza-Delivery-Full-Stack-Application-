@@ -1,15 +1,29 @@
-import mongoose from 'mongoose';
+import mongoose from 'mongoose'
 
-// Single-document collection holding admin-editable settings.
-const settingSchema = new mongoose.Schema(
+const { Schema } = mongoose
+
+const settingSchema = new Schema(
   {
-    key: { type: String, default: 'global', unique: true },
-    alertEmail: String,
-    taxPercent: { type: Number, default: 5 },
-    deliveryFee: { type: Number, default: 40 },
-    defaultThreshold: { type: Number, default: 20 },
+    key: { type: String, default: 'main', unique: true, immutable: true },
+    taxPercent: { type: Number, min: [0, 'Tax cannot be negative'], max: [100, 'Tax cannot be more than 100'], default: 5 },
+    deliveryFee: { type: Number, min: [0, 'Delivery fee cannot be negative'], default: 40 },
+    alertEmail: {
+      type: String,
+      trim: true,
+      lowercase: true,
+      match: [/^[^\s@]+@[^\s@]+\.[^\s@]+$/, 'Enter a valid email address'],
+    },
   },
-  { timestamps: true }
-);
+  { timestamps: true, versionKey: false },
+)
 
-export const Setting = mongoose.model('Setting', settingSchema);
+// Returns the one settings document, creating it with defaults on first use.
+settingSchema.statics.get = function () {
+  return this.findOneAndUpdate(
+    { key: 'main' },
+    { $setOnInsert: { key: 'main' } },
+    { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true },
+  )
+}
+
+export default mongoose.model('Setting', settingSchema)
