@@ -26,4 +26,9 @@ export const env = {
     pass: process.env.SMTP_PASS,
     from: process.env.EMAIL_FROM || 'Forno <no-reply@forno.com>',
   },
+    admin: {
+    name: process.env.ADMIN_NAME || 'Forno Admin',
+    email: process.env.ADMIN_EMAIL,
+    password: process.env.ADMIN_PASSWORD,
+  },
 }
