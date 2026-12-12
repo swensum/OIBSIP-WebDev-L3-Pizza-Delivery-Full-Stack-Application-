@@ -1,10 +1,13 @@
 import { Link, useNavigate } from 'react-router-dom'
 import { Lock, Mail, UserRound } from 'lucide-react'
+import toast from 'react-hot-toast'
 import AuthField from '../../components/auth/AuthField.jsx'
 import AuthButton from '../../components/auth/AuthButton.jsx'
 import PasswordRules from '../../components/auth/PasswordRules.jsx'
+import { api } from '../../lib/api.js'
 import { useAuthForm } from '../../lib/useAuthForm.js'
-import { isEmail, passwordOk, sleep } from '../../lib/authHelpers.js'
+import { isEmail, passwordOk } from '../../lib/authHelpers.js'
+import { apiDetails, apiMessage } from '../../lib/apiError.js'
 
 export default function Register() {
   const navigate = useNavigate()
@@ -26,9 +29,19 @@ export default function Register() {
 
     setLoading(true)
     try {
-      // TODO (backend phase): await api.post('/auth/register', { name, email, password })
-      await sleep(900)
-      navigate('/verify-email', { state: { email: values.email.trim() } })
+      const email = values.email.trim()
+      const { data } = await api.post('/auth/register', {
+        name: values.name.trim(),
+        email,
+        password: values.password,
+      })
+      navigate('/verify-email', { state: { email, emailSent: data.emailSent } })
+    } catch (error) {
+      const status = error.response?.status
+      const details = apiDetails(error)
+      if (status === 409) setErrors({ email: apiMessage(error) })
+      else if (status === 400 && details) setErrors(details)
+      else toast.error(apiMessage(error))
     } finally {
       setLoading(false)
     }

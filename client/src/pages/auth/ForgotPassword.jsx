@@ -4,12 +4,18 @@ import { ArrowLeft, Mail, Send } from 'lucide-react'
 import toast from 'react-hot-toast'
 import AuthField from '../../components/auth/AuthField.jsx'
 import AuthButton from '../../components/auth/AuthButton.jsx'
+import { api } from '../../lib/api.js'
 import { useAuthForm } from '../../lib/useAuthForm.js'
-import { isEmail, sleep } from '../../lib/authHelpers.js'
+import { isEmail } from '../../lib/authHelpers.js'
+import { apiDetails, apiMessage } from '../../lib/apiError.js'
 
 export default function ForgotPassword() {
   const [sent, setSent] = useState(false)
   const { values, setErrors, loading, setLoading, bind } = useAuthForm({ email: '' })
+
+  const send = async () => {
+    await api.post('/auth/forgot-password', { email: values.email.trim() })
+  }
 
   const onSubmit = async (e) => {
     e.preventDefault()
@@ -17,11 +23,23 @@ export default function ForgotPassword() {
 
     setLoading(true)
     try {
-      // TODO (backend phase): await api.post('/auth/forgot-password', { email })
-      await sleep(900)
+      await send()
       setSent(true)
+    } catch (error) {
+      const details = apiDetails(error)
+      if (error.response?.status === 400 && details) setErrors(details)
+      else toast.error(apiMessage(error))
     } finally {
       setLoading(false)
+    }
+  }
+
+  const sendAgain = async () => {
+    try {
+      await send()
+      toast.success('Link sent again')
+    } catch (error) {
+      toast.error(apiMessage(error))
     }
   }
 
@@ -37,7 +55,7 @@ export default function ForgotPassword() {
           email with a link to reset your password.
         </p>
         <button
-          onClick={() => toast('Link sent again', { icon: '📧' })}
+          onClick={sendAgain}
           className="mt-8 rounded-full border border-line px-6 py-2.5 text-sm font-semibold transition-colors hover:border-gold hover:text-gold"
         >
           Send again

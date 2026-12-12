@@ -3,11 +3,14 @@ import { Lock, Mail } from 'lucide-react'
 import toast from 'react-hot-toast'
 import AuthField from '../../components/auth/AuthField.jsx'
 import AuthButton from '../../components/auth/AuthButton.jsx'
+import { useAuth } from '../../context/AuthContext.jsx'
 import { useAuthForm } from '../../lib/useAuthForm.js'
-import { isEmail, sleep } from '../../lib/authHelpers.js'
+import { isEmail } from '../../lib/authHelpers.js'
+import { apiDetails, apiMessage } from '../../lib/apiError.js'
 
 export default function Login() {
   const navigate = useNavigate()
+  const { login } = useAuth()
   const { values, setErrors, loading, setLoading, bind } = useAuthForm({ email: '', password: '' })
 
   const onSubmit = async (e) => {
@@ -19,10 +22,22 @@ export default function Login() {
 
     setLoading(true)
     try {
-      // TODO (backend phase): await api.post('/auth/login', values), then setAccessToken(...)
-      await sleep(900)
-      toast.success('Welcome back!')
-      navigate('/app')
+      const user = await login({ email: values.email.trim(), password: values.password })
+      toast.success(`Welcome back, ${user.name.split(' ')[0]}!`)
+      // GuestOnly redirects to the dashboard (or the page you came from) automatically.
+    } catch (error) {
+      const details = apiDetails(error)
+      const status = error.response?.status
+      if (status === 403 && details?.code === 'EMAIL_NOT_VERIFIED') {
+        toast('Please verify your email first', { icon: '📧' })
+        navigate('/verify-email', { state: { email: values.email.trim() } })
+      } else if (status === 400 && details) {
+        setErrors(details)
+      } else if (status === 401) {
+        setErrors({ password: apiMessage(error) })
+      } else {
+        toast.error(apiMessage(error))
+      }
     } finally {
       setLoading(false)
     }
