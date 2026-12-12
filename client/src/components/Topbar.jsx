@@ -3,7 +3,9 @@ import { useSearchParams } from 'react-router-dom'
 import { Bell, Moon, Search, ShoppingBag, Sun } from 'lucide-react'
 import { useCartStore } from '../store/cartStore.js'
 import { applyTheme, getTheme } from '../lib/theme.js'
-
+import { LogOut } from 'lucide-react'
+import toast from 'react-hot-toast'
+import { useAuth } from '../context/AuthContext.jsx'
 export default function Topbar() {
   const [params, setParams] = useSearchParams()
   const [theme, setTheme] = useState(getTheme())
@@ -16,13 +18,19 @@ export default function Topbar() {
     else next.delete('q')
     setParams(next, { replace: true })
   }
-const openCart = useCartStore((s) => s.openCart)
+  const openCart = useCartStore((s) => s.openCart)
   const toggleTheme = () => {
     const next = theme === 'dark' ? 'light' : 'dark'
     applyTheme(next)
     setTheme(next)
   }
+  const { user, logout } = useAuth()
+  const initial = user?.name?.[0]?.toUpperCase() || 'G'
 
+  const handleLogout = async () => {
+    await logout()
+    toast.success('Signed out')
+  }
   const iconBtn =
     'relative flex h-11 w-11 items-center justify-center rounded-full border border-line bg-surface text-muted transition-colors hover:text-ink'
 
@@ -59,14 +67,18 @@ const openCart = useCartStore((s) => s.openCart)
 
       {/* Placeholder until login exists (Phase 2) */}
       <div className="hidden items-center gap-3 pl-2 sm:flex">
-        <div className="flex h-11 w-11 items-center justify-center rounded-full bg-tomato font-semibold text-white">
-          G
-        </div>
-        <div className="leading-tight">
-          <p className="text-sm font-semibold">Guest</p>
-          <p className="text-xs text-muted">Not signed in</p>
-        </div>
-      </div>
+  <div className="flex h-11 w-11 items-center justify-center rounded-full bg-tomato font-semibold text-white">
+    {initial}
+  </div>
+  <div className="max-w-[10rem] leading-tight">
+    <p className="truncate text-sm font-semibold">{user?.name}</p>
+    <p className="truncate text-xs text-muted">{user?.email}</p>
+  </div>
+</div>
+
+<button onClick={handleLogout} className={iconBtn} aria-label="Sign out" title="Sign out">
+  <LogOut size={18} />
+</button>
     </header>
   )
 }

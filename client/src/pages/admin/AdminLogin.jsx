@@ -3,10 +3,13 @@ import { Lock, Mail, ShieldCheck } from 'lucide-react'
 import toast from 'react-hot-toast'
 import AuthField from '../../components/auth/AuthField.jsx'
 import AuthButton from '../../components/auth/AuthButton.jsx'
+import { useAuth } from '../../context/AuthContext.jsx'
 import { useAuthForm } from '../../lib/useAuthForm.js'
-import { isEmail, sleep } from '../../lib/authHelpers.js'
+import { isEmail } from '../../lib/authHelpers.js'
+import { apiDetails, apiMessage } from '../../lib/apiError.js'
 
 export default function AdminLogin() {
+  const { adminLogin } = useAuth()
   const { values, setErrors, loading, setLoading, bind } = useAuthForm({ email: '', password: '' })
 
   const onSubmit = async (e) => {
@@ -18,9 +21,15 @@ export default function AdminLogin() {
 
     setLoading(true)
     try {
-      // TODO (backend phase): await api.post('/auth/admin/login', values), then go to /admin
-      await sleep(900)
-      toast('Admin dashboard is built in a later phase', { icon: '🛠️' })
+      await adminLogin({ email: values.email.trim(), password: values.password })
+      toast.success('Signed in as admin')
+      // GuestOnly redirects to /admin automatically.
+    } catch (error) {
+      const details = apiDetails(error)
+      const status = error.response?.status
+      if (status === 400 && details) setErrors(details)
+      else if (status === 401) setErrors({ password: apiMessage(error) })
+      else toast.error(apiMessage(error))
     } finally {
       setLoading(false)
     }
