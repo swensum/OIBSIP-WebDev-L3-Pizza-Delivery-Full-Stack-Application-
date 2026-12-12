@@ -1,3 +1,8 @@
+
+import dotenv from 'dotenv'
+
+dotenv.config()
+
 import http from 'http'
 import mongoose from 'mongoose'
 import app from './app.js'
@@ -7,19 +12,21 @@ import { connectDB } from './config/db.js'
 async function start() {
   await connectDB()
 
-  const server = http.createServer(app) // Socket.io will attach to this server later
+  const server = http.createServer(app)
+
   server.listen(env.port, () => {
     console.log(`API running on http://localhost:${env.port}/api/v1`)
   })
 
-  // Shut down cleanly when the process is stopped
   const shutdown = async (signal) => {
     console.log(`${signal} received, shutting down`)
+
     server.close(async () => {
       await mongoose.connection.close()
       process.exit(0)
     })
   }
+
   process.on('SIGINT', () => shutdown('SIGINT'))
   process.on('SIGTERM', () => shutdown('SIGTERM'))
 }
