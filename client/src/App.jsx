@@ -15,7 +15,7 @@ import VerifyEmail from './pages/auth/VerifyEmail.jsx'
 import VerifyLink from './pages/auth/VerifyLink.jsx'
 import ForgotPassword from './pages/auth/ForgotPassword.jsx'
 import ResetPassword from './pages/auth/ResetPassword.jsx'
-import AdminLogin from './pages/auth/AdminLogin.jsx'
+import AdminLogin from './pages/admin/AdminLogin.jsx'
 import { GuestOnly, RequireAuth } from './components/RouteGuards.jsx'
 
 export default function App() {

@@ -1,105 +1,132 @@
-import bcrypt from 'bcryptjs';
-import mongoose from 'mongoose';
-import { env } from '../config/env.js';
-import { connectDB } from '../config/db.js';
-import { User } from '../models/User.js';
-import { InventoryItem } from '../models/InventoryItem.js';
-import { Pizza } from '../models/Pizza.js';
-import { Setting } from '../models/Setting.js';
+import mongoose from 'mongoose'
+import { connectDB } from '../config/db.js'
+import Ingredient from '../models/Ingredient.js'
+import Pizza from '../models/Pizza.js'
+import Setting from '../models/Setting.js'
 
-const T = env.inventory.defaultThreshold;
+// [type, slug, name, emoji, price, starting stock, low-stock threshold]
+const INGREDIENTS = [
+  ['base', 'classic', 'Classic Hand-Tossed', '🍞', 149, 50, 20],
+  ['base', 'thin', 'Thin & Crispy', '🥖', 139, 50, 20],
+  ['base', 'cheese-burst', 'Cheese Burst', '🧀', 189, 50, 20],
+  ['base', 'whole-wheat', 'Whole Wheat', '🌾', 159, 50, 20],
+  ['base', 'multigrain', 'Multigrain', '🥯', 169, 50, 20],
 
-const inventory = [
-  // 5 pizza bases
-  { category: 'base', name: 'Classic Hand-Tossed', price: 120, stock: 100, description: 'Soft, chewy, golden crust' },
-  { category: 'base', name: 'Thin & Crispy', price: 110, stock: 100, description: 'Light and cracker-crisp' },
-  { category: 'base', name: 'Cheese Burst', price: 160, stock: 80, description: 'Molten cheese in the rim' },
-  { category: 'base', name: 'Whole Wheat', price: 130, stock: 80, description: 'Nutty and wholesome' },
-  { category: 'base', name: 'Multigrain', price: 140, stock: 70, description: 'Seeds and ancient grains' },
-  // 5 sauces
-  { category: 'sauce', name: 'Tomato Basil', price: 20, stock: 100, description: 'Classic and fresh' },
-  { category: 'sauce', name: 'Spicy Arrabbiata', price: 25, stock: 100, description: 'Chilli-kissed tomato' },
-  { category: 'sauce', name: 'Garlic White', price: 30, stock: 90, description: 'Creamy garlic' },
-  { category: 'sauce', name: 'Pesto', price: 35, stock: 80, description: 'Basil, pine nut and olive oil' },
-  { category: 'sauce', name: 'Smoky BBQ', price: 30, stock: 90, description: 'Sweet and smoky' },
-  // cheeses
-  { category: 'cheese', name: 'Mozzarella', price: 40, stock: 120, description: 'Stretchy and mild' },
-  { category: 'cheese', name: 'Cheddar', price: 45, stock: 100, description: 'Sharp and rich' },
-  { category: 'cheese', name: 'Parmesan', price: 55, stock: 80, description: 'Nutty and aged' },
-  { category: 'cheese', name: 'Vegan Cheese', price: 60, stock: 60, description: 'Plant-based melt' },
-  { category: 'cheese', name: 'Four-Cheese Blend', price: 70, stock: 70, description: 'Mozzarella, cheddar, parmesan, provolone' },
-  // vegetables
-  { category: 'veg', name: 'Onion', price: 10, stock: 200 },
-  { category: 'veg', name: 'Capsicum', price: 12, stock: 200 },
-  { category: 'veg', name: 'Mushroom', price: 20, stock: 150 },
-  { category: 'veg', name: 'Black Olives', price: 20, stock: 150 },
-  { category: 'veg', name: 'Jalapeño', price: 15, stock: 150 },
-  { category: 'veg', name: 'Sweet Corn', price: 15, stock: 150 },
-  { category: 'veg', name: 'Tomato', price: 10, stock: 200 },
-  { category: 'veg', name: 'Paneer', price: 30, stock: 120 },
-].map((i) => ({ ...i, threshold: T }));
+  ['sauce', 'tomato-basil', 'Tomato Basil', '🍅', 20, 60, 15],
+  ['sauce', 'arrabbiata', 'Spicy Arrabbiata', '🌶️', 25, 60, 15],
+  ['sauce', 'pesto', 'Basil Pesto', '🌿', 35, 60, 15],
+  ['sauce', 'bbq', 'Smoky BBQ', '🔥', 30, 60, 15],
+  ['sauce', 'white-garlic', 'White Garlic', '🧄', 30, 60, 15],
 
-async function main() {
-  await connectDB();
+  ['cheese', 'mozzarella', 'Mozzarella', '🧀', 40, 60, 15],
+  ['cheese', 'cheddar', 'Cheddar', '🟡', 45, 60, 15],
+  ['cheese', 'parmesan', 'Parmesan', '🥛', 55, 60, 15],
+  ['cheese', 'four-cheese', 'Four-Cheese Blend', '✨', 70, 60, 15],
 
-  // Admin account: only ever created here, never through a public endpoint.
-  if (!env.admin.email || !env.admin.password) {
-    throw new Error('Set ADMIN_EMAIL and ADMIN_PASSWORD in .env before seeding.');
-  }
-  const passwordHash = await bcrypt.hash(env.admin.password, 12);
-  await User.findOneAndUpdate(
-    { email: env.admin.email.toLowerCase() },
-    { name: env.admin.name, email: env.admin.email.toLowerCase(), passwordHash, role: 'admin', isVerified: true },
-    { upsert: true, new: true, setDefaultsOnInsert: true }
-  );
-  console.log(`Admin ready: ${env.admin.email}`);
+  ['veggie', 'onion', 'Onion', '🧅', 15, 80, 20],
+  ['veggie', 'capsicum', 'Capsicum', '🫑', 15, 80, 20],
+  ['veggie', 'mushroom', 'Mushroom', '🍄', 25, 80, 20],
+  ['veggie', 'sweet-corn', 'Sweet Corn', '🌽', 20, 80, 20],
+  ['veggie', 'olives', 'Black Olives', '🫒', 25, 80, 20],
+  ['veggie', 'jalapeno', 'Jalapeño', '🌶️', 20, 80, 20],
+  ['veggie', 'tomato', 'Tomato', '🍅', 15, 80, 20],
+  ['veggie', 'paneer', 'Paneer', '🧈', 40, 80, 20],
+]
 
-  // Inventory: insert missing items only, so re-running never resets live stock.
-  let added = 0;
-  for (const item of inventory) {
-    const res = await InventoryItem.updateOne(
-      { name: item.name, category: item.category },
-      { $setOnInsert: item },
-      { upsert: true }
-    );
-    if (res.upsertedCount) added += 1;
-  }
-  console.log(`Inventory: ${added} new item(s), ${inventory.length - added} already present`);
+// recipe uses ingredient slugs; they are turned into ids below
+const PIZZAS = [
+  {
+    slug: 'margherita',
+    name: 'Margherita',
+    description: 'Tomato, mozzarella and fresh basil.',
+    tags: ['veg', 'bestseller'],
+    prices: { S: 199, M: 299, L: 399 },
+    recipe: { base: 'classic', sauce: 'tomato-basil', cheese: 'mozzarella', veggies: ['tomato'] },
+  },
+  {
+    slug: 'farmhouse',
+    name: 'Farmhouse',
+    description: 'Loaded with onion, capsicum, mushroom and sweet corn.',
+    tags: ['veg'],
+    prices: { S: 249, M: 349, L: 449 },
+    recipe: { base: 'classic', sauce: 'tomato-basil', cheese: 'mozzarella', veggies: ['onion', 'capsicum', 'mushroom', 'sweet-corn'] },
+  },
+  {
+    slug: 'paneer-tikka',
+    name: 'Paneer Tikka',
+    description: 'Smoky BBQ sauce, paneer, onion and capsicum.',
+    tags: ['veg', 'spicy'],
+    prices: { S: 259, M: 359, L: 459 },
+    recipe: { base: 'classic', sauce: 'bbq', cheese: 'mozzarella', veggies: ['paneer', 'onion', 'capsicum'] },
+  },
+  {
+    slug: 'spicy-jalapeno',
+    name: 'Spicy Jalapeño',
+    description: 'Arrabbiata heat with jalapeños, onion and olives.',
+    tags: ['veg', 'spicy'],
+    prices: { S: 239, M: 339, L: 439 },
+    recipe: { base: 'thin', sauce: 'arrabbiata', cheese: 'cheddar', veggies: ['jalapeno', 'onion', 'olives'] },
+  },
+  {
+    slug: 'pesto-garden',
+    name: 'Pesto Garden',
+    description: 'Basil pesto with mushroom, olives and tomato.',
+    tags: ['veg'],
+    prices: { S: 269, M: 369, L: 469 },
+    recipe: { base: 'whole-wheat', sauce: 'pesto', cheese: 'mozzarella', veggies: ['mushroom', 'olives', 'tomato'] },
+  },
+  {
+    slug: 'four-cheese-burst',
+    name: 'Four Cheese Burst',
+    description: 'Cheese burst crust with a four-cheese blend.',
+    tags: ['veg', 'bestseller'],
+    prices: { S: 299, M: 399, L: 499 },
+    recipe: { base: 'cheese-burst', sauce: 'tomato-basil', cheese: 'four-cheese', veggies: [] },
+  },
+]
 
-  // Menu pizzas built from seeded ingredients.
-  const find = async (name) => (await InventoryItem.findOne({ name }))._id;
-  const menu = [
-    { name: 'Margherita', description: 'Tomato, mozzarella and fresh basil.', tags: ['veg', 'bestseller'], sizePrices: { S: 199, M: 299, L: 399 }, recipe: { base: 'Classic Hand-Tossed', sauce: 'Tomato Basil', cheese: 'Mozzarella', veggies: ['Tomato'] } },
-    { name: 'Farmhouse', description: 'Loaded with garden vegetables.', tags: ['veg'], sizePrices: { S: 249, M: 349, L: 449 }, recipe: { base: 'Thin & Crispy', sauce: 'Tomato Basil', cheese: 'Mozzarella', veggies: ['Onion', 'Capsicum', 'Mushroom', 'Sweet Corn'] } },
-    { name: 'Paneer Tikka', description: 'Smoky BBQ, paneer and onions.', tags: ['veg', 'spicy'], sizePrices: { S: 259, M: 359, L: 459 }, recipe: { base: 'Classic Hand-Tossed', sauce: 'Smoky BBQ', cheese: 'Cheddar', veggies: ['Paneer', 'Onion', 'Capsicum'] } },
-    { name: 'Spicy Jalapeño', description: 'Arrabbiata heat with jalapeños.', tags: ['veg', 'spicy'], sizePrices: { S: 239, M: 339, L: 439 }, recipe: { base: 'Thin & Crispy', sauce: 'Spicy Arrabbiata', cheese: 'Cheddar', veggies: ['Jalapeño', 'Onion', 'Black Olives'] } },
-    { name: 'Pesto Garden', description: 'Basil pesto with mushrooms and olives.', tags: ['veg'], sizePrices: { S: 269, M: 369, L: 469 }, recipe: { base: 'Multigrain', sauce: 'Pesto', cheese: 'Parmesan', veggies: ['Mushroom', 'Black Olives', 'Tomato'] } },
-    { name: 'Four Cheese Burst', description: 'Cheese burst crust and four cheeses.', tags: ['veg', 'bestseller'], sizePrices: { S: 299, M: 399, L: 499 }, recipe: { base: 'Cheese Burst', sauce: 'Garlic White', cheese: 'Four-Cheese Blend', veggies: [] } },
-  ];
-  let pizzas = 0;
-  for (const p of menu) {
-    const recipe = {
-      base: await find(p.recipe.base),
-      sauce: await find(p.recipe.sauce),
-      cheese: await find(p.recipe.cheese),
-      veggies: await Promise.all(p.recipe.veggies.map(find)),
-    };
-    const res = await Pizza.updateOne({ name: p.name }, { $setOnInsert: { ...p, recipe } }, { upsert: true });
-    if (res.upsertedCount) pizzas += 1;
-  }
-  console.log(`Menu: ${pizzas} new pizza(s)`);
+await connectDB()
 
-  await Setting.updateOne(
-    { key: 'global' },
-    { $setOnInsert: { key: 'global', alertEmail: env.admin.alertEmail, defaultThreshold: T } },
-    { upsert: true }
-  );
-  console.log('Settings ready. Seeding complete.');
+// 1. Ingredients (stock is only set the FIRST time, never overwritten)
+for (const [type, slug, name, emoji, price, stock, threshold] of INGREDIENTS) {
+  await Ingredient.updateOne(
+    { slug },
+    {
+      $set: { type, name, emoji, price },
+      $setOnInsert: { stock, threshold, isActive: true },
+    },
+    { upsert: true },
+  )
 }
 
-main()
-  .catch((err) => {
-    console.error('Seed failed:', err.message);
-    process.exitCode = 1;
-  })
-  .finally(() => mongoose.disconnect());
+// 2. Pizzas (recipes point at the ingredient documents)
+const docs = await Ingredient.find().select('slug')
+const idOf = Object.fromEntries(docs.map((d) => [d.slug, d._id]))
+
+for (const p of PIZZAS) {
+  await Pizza.updateOne(
+    { slug: p.slug },
+    {
+      $set: {
+        name: p.name,
+        description: p.description,
+        tags: p.tags,
+        prices: p.prices,
+        recipe: {
+          base: idOf[p.recipe.base],
+          sauce: idOf[p.recipe.sauce],
+          cheese: idOf[p.recipe.cheese],
+          veggies: p.recipe.veggies.map((s) => idOf[s]),
+        },
+      },
+      $setOnInsert: { isActive: true, image: null },
+    },
+    { upsert: true },
+  )
+}
+
+// 3. Settings (tax + delivery fee defaults)
+await Setting.get()
+
+console.log(`Seeded: ${await Ingredient.countDocuments()} ingredients, ${await Pizza.countDocuments()} pizzas`)
+await mongoose.connection.close()

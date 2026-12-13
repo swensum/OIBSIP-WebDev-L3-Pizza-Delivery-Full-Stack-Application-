@@ -171,3 +171,11 @@ export const resetPassword = asyncHandler(async (req, res) => {
 
   res.json({ message: 'Password updated. Please sign in.' })
 })
+export const checkResetToken = asyncHandler(async (req, res) => {
+  const valid = await User.exists({
+    resetTokenHash: hashToken(req.params.token),
+    resetTokenExpires: { $gt: new Date() },
+  })
+  if (!valid) throw ApiError.badRequest('This reset link is invalid or has expired')
+  res.json({ valid: true })
+})

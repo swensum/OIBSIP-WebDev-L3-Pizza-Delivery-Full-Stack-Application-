@@ -7,6 +7,7 @@ import { filters, pizzas } from '../data/pizzas.js'
 import CategoryTabs from '../components/CategoryTabs.jsx'
 import OrderTracker from '../components/OrderTracker.jsx'
 import { STATUS_LABEL, useOrderStore } from '../store/orderStore.js'
+import { useAuth } from '../context/AuthContext.jsx'
 
 export default function Dashboard() {
   const [params] = useSearchParams()
@@ -23,13 +24,15 @@ const activeOrder = useOrderStore((s) => s.orders.find((o) => o.status !== 'deli
       }),
     [active, q],
   )
-
+const { user } = useAuth()
   return (
     <div className="mx-auto max-w-6xl space-y-8">
       {/* Welcome banner */}
       <section className="flex flex-col items-start justify-between gap-4 rounded-3xl border border-line bg-gradient-to-br from-tomato/20 via-surface to-gold/10 p-6 md:flex-row md:items-center md:p-8">
         <div>
-          <p className="text-sm font-semibold uppercase tracking-widest text-gold">Welcome back</p>
+          <p className="text-sm font-semibold uppercase tracking-widest text-gold">
+  Welcome back, {user?.name?.split(' ')[0]}
+</p>
           <h1 className="mt-1 font-display text-3xl font-bold md:text-4xl">What are you craving today?</h1>
           <p className="mt-2 max-w-md text-muted">
             Pick a house favourite below, or design your own from base to toppings.

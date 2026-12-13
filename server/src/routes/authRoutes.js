@@ -27,6 +27,7 @@ router.post('/logout', auth.logout)
 router.get('/me', protect, auth.me)
 
 router.post('/forgot-password', strict, validate(emailSchema), auth.forgotPassword)
+router.get('/reset-password/:token', auth.checkResetToken)
 router.post('/reset-password/:token', strict, validate(resetSchema), auth.resetPassword)
 
 export default router
