@@ -1,17 +1,17 @@
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowLeft, ArrowRight, Check, ShoppingCart } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Check, Loader2, ShoppingCart } from 'lucide-react'
 import toast from 'react-hot-toast'
 import OptionCard from '../components/OptionCard.jsx'
-import { useCartStore } from '../store/cartStore.js'
-import { bases, cheeses, sauces, veggies } from '../data/ingredients.js'
 import PizzaPreview from '../components/PizzaPreview.jsx'
+import { useCartStore } from '../store/cartStore.js'
+import { useIngredients } from '../lib/queries.js'
 
 const STEPS = [
-  { key: 'base', label: 'Base', title: 'Choose your base', hint: 'The foundation of your pizza.', options: bases },
-  { key: 'sauce', label: 'Sauce', title: 'Choose your sauce', hint: 'Pick one sauce.', options: sauces },
-  { key: 'cheese', label: 'Cheese', title: 'Choose your cheese', hint: 'Pick one cheese.', options: cheeses },
-  { key: 'veggies', label: 'Veggies', title: 'Add vegetables', hint: 'Pick as many as you like (optional).', options: veggies },
+  { key: 'base', list: 'bases', label: 'Base', title: 'Choose your base', hint: 'The foundation of your pizza.' },
+  { key: 'sauce', list: 'sauces', label: 'Sauce', title: 'Choose your sauce', hint: 'Pick one sauce.' },
+  { key: 'cheese', list: 'cheeses', label: 'Cheese', title: 'Choose your cheese', hint: 'Pick one cheese.' },
+  { key: 'veggies', list: 'veggies', label: 'Veggies', title: 'Add vegetables', hint: 'Pick as many as you like (optional).' },
 ]
 
 const initial = { base: null, sauce: null, cheese: null, veggies: [] }
@@ -21,27 +21,46 @@ export default function Builder() {
   const [pick, setPick] = useState(initial)
   const addCustom = useCartStore((s) => s.addCustom)
   const openCart = useCartStore((s) => s.openCart)
+  const { data, isLoading, isError, refetch } = useIngredients()
+
+  if (isLoading) {
+    return (
+      <div className="flex min-h-[50vh] items-center justify-center" role="status" aria-label="Loading ingredients">
+        <Loader2 size={36} className="animate-spin text-gold" aria-hidden />
+      </div>
+    )
+  }
+
+  if (isError || !data) {
+    return (
+      <div className="mx-auto flex max-w-md flex-col items-center py-20 text-center">
+        <h1 className="font-display text-3xl font-bold">Could not load ingredients</h1>
+        <p className="mt-2 text-muted">Please check your connection and try again.</p>
+        <button
+          onClick={() => refetch()}
+          className="mt-6 rounded-full bg-tomato px-6 py-3 font-semibold text-white transition-transform hover:scale-105"
+        >
+          Try again
+        </button>
+      </div>
+    )
+  }
 
   const find = (list, id) => list.find((o) => o.id === id)
-  const base = find(bases, pick.base)
-  const sauce = find(sauces, pick.sauce)
-  const cheese = find(cheeses, pick.cheese)
-  const chosenVeggies = veggies.filter((v) => pick.veggies.includes(v.id))
+  const base = find(data.bases, pick.base)
+  const sauce = find(data.sauces, pick.sauce)
+  const cheese = find(data.cheeses, pick.cheese)
+  const chosenVeggies = data.veggies.filter((v) => pick.veggies.includes(v.id))
 
-  const total = useMemo(
-    () =>
-      (base?.price || 0) +
-      (sauce?.price || 0) +
-      (cheese?.price || 0) +
-      chosenVeggies.reduce((n, v) => n + v.price, 0),
-    [base, sauce, cheese, chosenVeggies],
-  )
+  const total =
+    (base?.price || 0) + (sauce?.price || 0) + (cheese?.price || 0) + chosenVeggies.reduce((n, v) => n + v.price, 0)
 
-  // Step 0-2 need one choice. The veggies step is optional.
+  // Steps 0-2 need one choice. The veggies step is optional.
   const isDone = (i) => (i === 3 ? true : Boolean(pick[STEPS[i].key]))
   const canGoTo = (i) => STEPS.slice(0, i).every((_, j) => isDone(j))
 
   const current = STEPS[step]
+  const options = data[current.list]
   const isLast = step === STEPS.length - 1
 
   const select = (id) => {
@@ -55,8 +74,7 @@ export default function Builder() {
     }
   }
 
-  const isSelected = (id) =>
-    current.key === 'veggies' ? pick.veggies.includes(id) : pick[current.key] === id
+  const isSelected = (id) => (current.key === 'veggies' ? pick.veggies.includes(id) : pick[current.key] === id)
 
   const handleAdd = () => {
     const details = [base.name, sauce.name, cheese.name, ...chosenVeggies.map((v) => v.name)].join(' · ')
@@ -77,15 +95,16 @@ export default function Builder() {
     { label: 'Sauce', value: sauce?.name, price: sauce?.price },
     { label: 'Cheese', value: cheese?.name, price: cheese?.price },
   ]
+
   const stageText = !pick.base
-  ? 'Your board is ready. Start with a base.'
-  : !pick.sauce
-    ? 'Dough is rolled out. Now the sauce.'
-    : !pick.cheese
-      ? 'Sauce is spread. Time for cheese.'
-      : pick.veggies.length === 0
-        ? 'Cheese is melted. Add some veggies, or go plain.'
-        : 'Looking delicious. Ready for the oven.'
+    ? 'Your board is ready. Start with a base.'
+    : !pick.sauce
+      ? 'Dough is rolled out. Now the sauce.'
+      : !pick.cheese
+        ? 'Sauce is spread. Time for cheese.'
+        : pick.veggies.length === 0
+          ? 'Cheese is melted. Add some veggies, or go plain.'
+          : 'Looking delicious. Ready for the oven.'
 
   return (
     <div className="mx-auto max-w-6xl">
@@ -135,23 +154,19 @@ export default function Builder() {
         })}
       </ol>
 
-     <div className="mt-8 grid gap-6 lg:grid-cols-[1fr_340px]">
+      <div className="mt-8 grid gap-6 lg:grid-cols-[1fr_340px]">
         {/* Live pizza */}
-<div className="lg:col-start-2 lg:row-start-1">
-  <div className="rounded-2xl border border-line bg-surface p-4">
-    <PizzaPreview
-      baseId={pick.base}
-      sauceId={pick.sauce}
-      cheeseId={pick.cheese}
-      veggieIds={pick.veggies}
-    />
-    <p className="mt-3 text-center text-sm font-medium text-muted" aria-live="polite">
-      {stageText}
-    </p>
-  </div>
-</div>
+        <div className="lg:col-start-2 lg:row-start-1">
+          <div className="rounded-2xl border border-line bg-surface p-4">
+            <PizzaPreview baseId={pick.base} sauceId={pick.sauce} cheeseId={pick.cheese} veggieIds={pick.veggies} />
+            <p className="mt-3 text-center text-sm font-medium text-muted" aria-live="polite">
+              {stageText}
+            </p>
+          </div>
+        </div>
+
         {/* Options */}
-      <section className="lg:col-start-1 lg:row-span-2 lg:row-start-1">
+        <section className="lg:col-start-1 lg:row-span-2 lg:row-start-1">
           <AnimatePresence mode="wait">
             <motion.div
               key={step}
@@ -168,11 +183,12 @@ export default function Builder() {
                 aria-label={current.title}
                 className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4"
               >
-                {current.options.map((o) => (
+                {options.map((o) => (
                   <OptionCard
                     key={o.id}
                     option={o}
                     selected={isSelected(o.id)}
+                    disabled={!o.inStock}
                     onClick={() => select(o.id)}
                     multi={current.key === 'veggies'}
                     showFullPrice={current.key === 'base'}
@@ -205,7 +221,7 @@ export default function Builder() {
           </div>
         </section>
 
-        {/* Live summary */}
+        {/* Summary */}
         <aside className="h-fit rounded-2xl border border-line bg-surface p-5 lg:col-start-2 lg:row-start-2">
           <h2 className="font-display text-xl font-bold">Your pizza</h2>
 

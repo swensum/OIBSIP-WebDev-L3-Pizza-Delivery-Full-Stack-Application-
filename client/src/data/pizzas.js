@@ -1,7 +1,3 @@
-// Sample menu data. Matches the pizzas created by the server seed script.
-// Later this file is replaced by a call to GET /api/v1/pizzas.
-// Put photos in client/public/pizzas/ and set `image` to e.g. '/pizzas/margherita.jpg'.
-// While image is null, the card shows a warm gradient with an emoji instead.
 
 export const pizzas = [
   {
