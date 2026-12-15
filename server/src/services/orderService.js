@@ -130,3 +130,24 @@ export function serializeOrder(order) {
     })),
   }
 }
+// What the admin panel needs: customer details, payment, pricing and history as well.
+export function serializeAdminOrder(order) {
+  return {
+    ...serializeOrder(order),
+    customer: {
+      name: order.customer.name,
+      phone: order.customer.phone,
+      address: order.customer.address,
+      notes: order.customer.notes,
+    },
+    payment: { status: order.payment.status, paidAt: order.payment.paidAt },
+    pricing: {
+      subtotal: order.pricing.subtotal,
+      tax: order.pricing.tax,
+      deliveryFee: order.pricing.deliveryFee,
+      discount: order.pricing.discount,
+      total: order.pricing.total,
+    },
+    history: order.statusHistory.map((h) => ({ status: h.status, at: h.at })),
+  }
+}

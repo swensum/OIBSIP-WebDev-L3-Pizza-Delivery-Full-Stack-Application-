@@ -3,7 +3,8 @@ import { env } from '../config/env.js'
 import { ApiError } from '../utils/ApiError.js'
 import { asyncHandler } from '../utils/asyncHandler.js'
 import { getRazorpay, isValidSignature } from '../services/razorpay.js'
-import { buildOrder, deductStock, serializeOrder } from '../services/orderService.js'
+import { emitToAdmins } from '../socket.js'
+import { buildOrder, deductStock, serializeOrder, serializeAdminOrder } from '../services/orderService.js'
 
 // 1. Price the cart on the server, save the order, create the Razorpay order.
 export const createOrder = asyncHandler(async (req, res) => {
@@ -78,7 +79,7 @@ export const verifyPayment = asyncHandler(async (req, res) => {
   claimed.stockDeducted = true
   claimed.moveTo('received')
   await claimed.save()
-
+  emitToAdmins('order:new', serializeAdminOrder(claimed)) 
   res.json({ order: serializeOrder(claimed) })
 })
 
