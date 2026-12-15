@@ -60,7 +60,7 @@ const orderSchema = new Schema(
     },
 
     payment: {
-      status: { type: String, enum: ['pending', 'paid', 'failed'], default: 'pending' },
+      status: { type: String, enum: ['pending', 'paid', 'failed', 'refunded'], default: 'pending' },
       razorpayOrderId: { type: String, index: true },
       razorpayPaymentId: { type: String },
       paidAt: { type: Date },

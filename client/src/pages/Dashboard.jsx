@@ -13,8 +13,11 @@ import { useAuth } from '../context/AuthContext.jsx'
 export default function Dashboard() {
   const [params] = useSearchParams()
   const [active, setActive] = useState('all')
-  const q = (params.get('q') || '').trim().toLowerCase()
+  const { user } = useAuth() 
   const activeOrder = useOrderStore((s) => s.orders.find((o) => o.status !== 'delivered'))
+  const { data: pizzas, isLoading, isError, refetch } = usePizzas()
+  const q = (params.get('q') || '').trim().toLowerCase()
+  
   const visible = useMemo(
     () =>
       (pizzas ?? []).filter((p) => {
@@ -31,8 +34,7 @@ export default function Dashboard() {
     { key: 'spicy', label: 'Spicy' },
     { key: 'bestseller', label: 'Bestsellers' },
   ]
-  const { data: pizzas, isLoading, isError, refetch } = usePizzas()
-  const { user } = useAuth()
+  
   return (
     <div className="mx-auto max-w-6xl space-y-8">
       {/* Welcome banner */}
@@ -63,44 +65,44 @@ export default function Dashboard() {
         </div>
 
         {/* Grid */}
-       
-{isLoading ? (
-  <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-    {Array.from({ length: 4 }).map((_, i) => (
-      <div key={i} className="h-80 animate-pulse rounded-2xl border border-line bg-surface" />
-    ))}
-  </div>
-) : isError ? (
-  <div className="flex flex-col items-center rounded-2xl border border-dashed border-line py-16 text-center">
-    <p className="font-semibold">Could not load the menu</p>
-    <p className="text-sm text-muted">Please check your connection and try again.</p>
-    <button
-      onClick={() => refetch()}
-      className="mt-4 rounded-full bg-tomato px-5 py-2 text-sm font-semibold text-white transition-transform hover:scale-105"
-    >
-      Try again
-    </button>
-  </div>
-) : visible.length > 0 ? (
-  <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-    {visible.map((p, i) => (
-      <motion.div
-        key={p.id}
-        initial={{ opacity: 0, y: 16 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: i * 0.05 }}
-      >
-        <PizzaCard pizza={p} />
-      </motion.div>
-    ))}
-  </div>
-) : (
-  <div className="flex flex-col items-center rounded-2xl border border-dashed border-line py-16 text-center">
-    <SearchX className="text-muted" size={36} aria-hidden />
-    <p className="mt-3 font-semibold">No pizzas found</p>
-    <p className="text-sm text-muted">Try a different search or filter.</p>
-  </div>
-)}
+
+        {isLoading ? (
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <div key={i} className="h-80 animate-pulse rounded-2xl border border-line bg-surface" />
+            ))}
+          </div>
+        ) : isError ? (
+          <div className="flex flex-col items-center rounded-2xl border border-dashed border-line py-16 text-center">
+            <p className="font-semibold">Could not load the menu</p>
+            <p className="text-sm text-muted">Please check your connection and try again.</p>
+            <button
+              onClick={() => refetch()}
+              className="mt-4 rounded-full bg-tomato px-5 py-2 text-sm font-semibold text-white transition-transform hover:scale-105"
+            >
+              Try again
+            </button>
+          </div>
+        ) : visible.length > 0 ? (
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {visible.map((p, i) => (
+              <motion.div
+                key={p.id}
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: i * 0.05 }}
+              >
+                <PizzaCard pizza={p} />
+              </motion.div>
+            ))}
+          </div>
+        ) : (
+          <div className="flex flex-col items-center rounded-2xl border border-dashed border-line py-16 text-center">
+            <SearchX className="text-muted" size={36} aria-hidden />
+            <p className="mt-3 font-semibold">No pizzas found</p>
+            <p className="text-sm text-muted">Try a different search or filter.</p>
+          </div>
+        )}
       </section>
 
       {activeOrder && (

@@ -56,9 +56,8 @@ function SizePicker({ pizzaId, value, onChange }) {
             onMouseEnter={() => setHovered(s)}
             onFocus={() => setHovered(s)}
             onBlur={() => setHovered(null)}
-            className={`relative h-7 w-9 rounded-full text-xs font-bold transition-colors ${
-              isHighlighted ? 'text-[#2a211a]' : 'text-muted'
-            }`}
+            className={`relative h-7 w-9 rounded-full text-xs font-bold transition-colors ${isHighlighted ? 'text-[#2a211a]' : 'text-muted'
+              }`}
           >
             {isHighlighted && (
               <motion.span
@@ -80,6 +79,7 @@ export default function PizzaCard({ pizza }) {
   const addItem = useCartStore((s) => s.addItem)
 
   const handleAdd = () => {
+    if (pizza.soldOut) return
     addItem(pizza, size)
     toast.success(`${pizza.name} (${size}) added to cart`)
   }
@@ -115,6 +115,13 @@ export default function PizzaCard({ pizza }) {
             <BestsellerBadge />
           </div>
         )}
+        {pizza.soldOut && (
+          <div className="absolute inset-0 flex items-center justify-center bg-black/55">
+            <span className="rounded-full bg-white px-4 py-1.5 text-sm font-bold text-[#2a211a]">
+              Sold out
+            </span>
+          </div>
+        )}
       </div>
 
       <div className="flex flex-1 flex-col p-3.5">
@@ -132,9 +139,10 @@ export default function PizzaCard({ pizza }) {
 
         <button
           onClick={handleAdd}
+            disabled={pizza.soldOut}
           aria-label={`Add ${pizza.name} (${size}) to cart`}
           title="Add to cart"
-          className="mt-3 flex h-9 w-full items-center justify-center rounded-full bg-tomato text-white shadow-lg shadow-tomato/25 transition-transform hover:scale-[1.02] active:scale-95"
+         className="mt-3 flex h-9 w-full items-center justify-center rounded-full bg-tomato text-white shadow-lg shadow-tomato/25 transition-transform hover:scale-[1.02] active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:scale-100"
         >
           <ShoppingCart size={17} aria-hidden />
         </button>

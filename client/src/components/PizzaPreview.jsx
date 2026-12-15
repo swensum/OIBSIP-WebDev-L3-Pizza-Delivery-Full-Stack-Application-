@@ -123,11 +123,9 @@ function VeggieShape({ id }) {
 export default function PizzaPreview({ baseId, sauceId, cheeseId, veggieIds = [], className = '' }) {
   const uid = useId().replace(/:/g, '')
   const reduceMotion = useReducedMotion()
-
-  const base = BASE_STYLE[baseId]
-  const sauce = SAUCE_STYLE[sauceId]
-  const cheese = CHEESE_STYLE[cheeseId]
-
+  const base = baseId ? (BASE_STYLE[baseId] ?? BASE_STYLE.classic) : undefined
+  const sauce = sauceId ? (SAUCE_STYLE[sauceId] ?? SAUCE_STYLE['tomato-basil']) : undefined
+  const cheese = cheeseId ? (CHEESE_STYLE[cheeseId] ?? CHEESE_STYLE.mozzarella) : undefined
   const innerR = base?.inner ?? 148
   const sauceR = innerR - 4
   const cheeseR = sauceR - 12
@@ -178,8 +176,8 @@ export default function PizzaPreview({ baseId, sauceId, cheeseId, veggieIds = []
 
   const label = base
     ? `Custom pizza preview with ${[sauce && 'sauce', cheese && 'cheese', veggieIds.length && `${veggieIds.length} vegetables`]
-        .filter(Boolean)
-        .join(', ') || 'a base only'}`
+      .filter(Boolean)
+      .join(', ') || 'a base only'}`
     : 'Empty pizza board'
 
   return (
