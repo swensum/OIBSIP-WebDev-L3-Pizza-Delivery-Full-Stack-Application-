@@ -1,12 +1,33 @@
 import { Link } from 'react-router-dom'
-import { Receipt } from 'lucide-react'
+import { Loader2, Receipt } from 'lucide-react'
 import OrderCard from '../components/OrderCard.jsx'
-import { useOrderStore } from '../store/orderStore.js'
+import { useMyOrders } from '../lib/queries.js'
 
 export default function Orders() {
-  const orders = useOrderStore((s) => s.orders)
-  const active = orders.filter((o) => o.status !== 'delivered')
-  const past = orders.filter((o) => o.status === 'delivered')
+  const { data: orders, isLoading, isError, refetch } = useMyOrders()
+
+  if (isLoading) {
+    return (
+      <div className="flex min-h-[50vh] items-center justify-center" role="status" aria-label="Loading orders">
+        <Loader2 size={36} className="animate-spin text-gold" aria-hidden />
+      </div>
+    )
+  }
+
+  if (isError) {
+    return (
+      <div className="mx-auto flex max-w-md flex-col items-center py-20 text-center">
+        <h1 className="font-display text-3xl font-bold">Could not load your orders</h1>
+        <p className="mt-2 text-muted">Please check your connection and try again.</p>
+        <button
+          onClick={() => refetch()}
+          className="mt-6 rounded-full bg-tomato px-6 py-3 font-semibold text-white transition-transform hover:scale-105"
+        >
+          Try again
+        </button>
+      </div>
+    )
+  }
 
   if (orders.length === 0) {
     return (
@@ -23,6 +44,9 @@ export default function Orders() {
       </div>
     )
   }
+
+  const active = orders.filter((o) => o.status !== 'delivered')
+  const past = orders.filter((o) => o.status === 'delivered')
 
   return (
     <div className="mx-auto max-w-3xl space-y-10">

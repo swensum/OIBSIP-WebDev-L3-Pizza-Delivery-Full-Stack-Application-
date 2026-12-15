@@ -1,6 +1,6 @@
 import { motion, useReducedMotion } from 'framer-motion'
 import { Bike, Check, ChefHat, ClipboardCheck } from 'lucide-react'
-import { STATUS_FLOW, statusMessage } from '../store/orderStore.js'
+import { STATUS_FLOW, statusMessage } from '../lib/orderStatus.js'
 
 const STEPS = [
   { key: 'received', label: 'Order Received', icon: ClipboardCheck },

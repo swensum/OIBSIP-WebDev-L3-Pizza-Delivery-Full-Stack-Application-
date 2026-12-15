@@ -1,9 +1,14 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
+import { useQueryClient } from '@tanstack/react-query'
 import { motion } from 'framer-motion'
-import { Bike, Lock, Store } from 'lucide-react'
+import { Bike, Loader2, Lock, Store } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { useCartStore } from '../store/cartStore.js'
+import { useAuth } from '../context/AuthContext.jsx'
+import { api } from '../lib/api.js'
+import { loadRazorpay } from '../lib/razorpay.js'
+import { apiDetails, apiMessage } from '../lib/apiError.js'
 import CartItemRow from '../components/CartItemRow.jsx'
 import PriceBreakdown from '../components/PriceBreakdown.jsx'
 
@@ -26,12 +31,17 @@ const inputCls =
   'w-full rounded-xl border border-line bg-bg px-4 py-2.5 text-sm outline-none transition-shadow placeholder:text-muted focus:border-gold focus:ring-2 focus:ring-gold/25'
 
 export default function Checkout() {
+  const navigate = useNavigate()
+  const queryClient = useQueryClient()
+  const { user } = useAuth()
   const items = useCartStore((s) => s.items)
   const mode = useCartStore((s) => s.mode)
   const setMode = useCartStore((s) => s.setMode)
+  const clear = useCartStore((s) => s.clear)
 
-  const [form, setForm] = useState({ name: '', phone: '', address: '', notes: '' })
+  const [form, setForm] = useState({ name: user?.name || '', phone: '', address: '', notes: '' })
   const [errors, setErrors] = useState({})
+  const [paying, setPaying] = useState(false)
 
   const update = (field) => (e) => setForm((f) => ({ ...f, [field]: e.target.value }))
 
@@ -44,10 +54,92 @@ export default function Checkout() {
     return Object.keys(e).length === 0
   }
 
-  const handlePay = () => {
-    if (!validate()) return
-    // Phase 4: create the order on the server, then open Razorpay checkout here.
-    toast('Razorpay payment is connected in the next phase', { icon: '💳' })
+  // Only ids, sizes and quantities go to the server. It works out every price itself.
+  const buildPayload = () => ({
+    mode,
+    customer: {
+      name: form.name.trim(),
+      phone: form.phone.trim(),
+      address: mode === 'delivery' ? form.address.trim() : '',
+      notes: form.notes.trim(),
+    },
+    items: items.map((i) =>
+      i.config
+        ? { kind: 'custom', config: i.config, qty: i.qty }
+        : { kind: 'house', pizza: i.pizzaId, size: i.size, qty: i.qty },
+    ),
+  })
+
+  // Called by Razorpay after the customer pays
+  const confirmPayment = async (response) => {
+    try {
+      const { data } = await api.post('/orders/verify', {
+        razorpay_order_id: response.razorpay_order_id,
+        razorpay_payment_id: response.razorpay_payment_id,
+        razorpay_signature: response.razorpay_signature,
+      })
+      clear()
+      queryClient.invalidateQueries({ queryKey: ['orders'] })
+      toast.success(`Order #${data.order.id} confirmed!`)
+      navigate('/app/orders')
+    } catch (err) {
+      if (err.response?.status === 409) {
+        // Something sold out while paying: order cancelled and refunded by the server
+        toast.error(apiMessage(err), { duration: 7000 })
+      } else {
+        toast.error('We could not confirm your payment yet. Please check My orders in a moment.', { duration: 7000 })
+        navigate('/app/orders')
+      }
+    } finally {
+      setPaying(false)
+    }
+  }
+
+  const handlePay = async () => {
+    if (paying || !validate()) return
+    setPaying(true)
+
+    let created
+    try {
+      if (!(await loadRazorpay())) {
+        toast.error('Could not load the payment window. Please check your connection.')
+        return setPaying(false)
+      }
+      created = (await api.post('/orders', buildPayload())).data
+    } catch (err) {
+      const details = apiDetails(err)
+      if (err.response?.status === 400 && details) {
+        setErrors({ name: details['customer.name'], phone: details['customer.phone'], address: details['customer.address'] })
+        toast.error(details.items || 'Please check your details')
+      } else {
+        toast.error(apiMessage(err))
+      }
+      return setPaying(false)
+    }
+
+    const { razorpay, orderNumber } = created
+    const popup = new window.Razorpay({
+      key: razorpay.keyId,
+      amount: razorpay.amount,
+      currency: razorpay.currency,
+      order_id: razorpay.orderId,
+      name: 'Forno',
+      description: `Order ${orderNumber}`,
+      prefill: { name: form.name.trim(), contact: form.phone.trim(), email: user?.email },
+      theme: { color: '#e63b2e' },
+      handler: confirmPayment,
+      modal: {
+        ondismiss: () => {
+          setPaying(false)
+          toast('Payment cancelled. Your cart is safe.', { icon: 'ℹ️' })
+        },
+      },
+    })
+    popup.on('payment.failed', (res) => {
+      toast.error(res.error?.description || 'Payment failed. Please try again.')
+      setPaying(false)
+    })
+    popup.open()
   }
 
   if (items.length === 0) {
@@ -72,7 +164,6 @@ export default function Checkout() {
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_360px]">
         <div className="space-y-6">
-          {/* Items */}
           <section className="rounded-2xl border border-line bg-surface p-5">
             <h2 className="mb-4 font-display text-xl font-bold">Your items</h2>
             <ul className="space-y-3">
@@ -82,7 +173,6 @@ export default function Checkout() {
             </ul>
           </section>
 
-          {/* Delivery details */}
           <section className="rounded-2xl border border-line bg-surface p-5">
             <h2 className="mb-4 font-display text-xl font-bold">How do you want it?</h2>
 
@@ -156,16 +246,16 @@ export default function Checkout() {
           </section>
         </div>
 
-        {/* Price panel */}
         <aside className="h-fit rounded-2xl border border-line bg-surface p-5 lg:sticky lg:top-24">
           <h2 className="mb-4 font-display text-xl font-bold">Price details</h2>
           <PriceBreakdown />
           <button
             onClick={handlePay}
-            className="mt-5 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-tomato font-semibold text-white shadow-lg shadow-tomato/25 transition-transform hover:scale-[1.02] active:scale-95"
+            disabled={paying}
+            className="mt-5 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-tomato font-semibold text-white shadow-lg shadow-tomato/25 transition-transform hover:scale-[1.02] active:scale-95 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:scale-100"
           >
-            <Lock size={16} aria-hidden />
-            Pay securely
+            {paying ? <Loader2 size={18} className="animate-spin" aria-hidden /> : <Lock size={16} aria-hidden />}
+            {paying ? 'Processing...' : 'Pay securely'}
           </button>
           <p className="mt-3 text-center text-xs text-muted">Payments are processed by Razorpay.</p>
         </aside>

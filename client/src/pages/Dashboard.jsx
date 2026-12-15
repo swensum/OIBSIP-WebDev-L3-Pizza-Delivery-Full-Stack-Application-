@@ -3,10 +3,11 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { Pizza, SearchX } from 'lucide-react'
 import PizzaCard from '../components/PizzaCard.jsx'
-import { usePizzas } from '../lib/queries.js'
+
 import CategoryTabs from '../components/CategoryTabs.jsx'
 import OrderTracker from '../components/OrderTracker.jsx'
-import { STATUS_LABEL, useOrderStore } from '../store/orderStore.js'
+import { STATUS_LABEL } from '../lib/orderStatus.js'
+import { useMyOrders, usePizzas } from '../lib/queries.js'
 import { useAuth } from '../context/AuthContext.jsx'
 
 
@@ -14,7 +15,8 @@ export default function Dashboard() {
   const [params] = useSearchParams()
   const [active, setActive] = useState('all')
   const { user } = useAuth() 
-  const activeOrder = useOrderStore((s) => s.orders.find((o) => o.status !== 'delivered'))
+ const { data: orders } = useMyOrders()
+const activeOrder = orders?.find((o) => o.status !== 'delivered')
   const { data: pizzas, isLoading, isError, refetch } = usePizzas()
   const q = (params.get('q') || '').trim().toLowerCase()
   

@@ -1,6 +1,6 @@
 import { Bike, Store } from 'lucide-react'
 import OrderTracker from './OrderTracker.jsx'
-import { STATUS_LABEL, useOrderStore } from '../store/orderStore.js'
+import { STATUS_LABEL } from '../lib/orderStatus.js'
 
 const badge = {
   received: 'bg-gold/20 text-gold',
@@ -10,7 +10,7 @@ const badge = {
 }
 
 export default function OrderCard({ order }) {
-  const advance = useOrderStore((s) => s.advance)
+  
   const ModeIcon = order.mode === 'pickup' ? Store : Bike
   const when = new Date(order.createdAt).toLocaleString('en-IN', {
     day: 'numeric',
@@ -58,15 +58,7 @@ export default function OrderCard({ order }) {
         <span className="text-lg font-bold">₹{order.total}</span>
       </footer>
 
-      {/* DEMO ONLY: simulates the admin changing the status. Remove with sockets. */}
-      {order.status !== 'delivered' && (
-        <button
-          onClick={() => advance(order.id)}
-          className="mt-4 w-full rounded-full border border-dashed border-line py-2 text-xs font-semibold text-muted transition-colors hover:border-gold hover:text-gold"
-        >
-          Demo: move to next status
-        </button>
-      )}
+    
     </article>
   )
 }
