@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import { api, refreshSession, setAccessToken, setSessionLostHandler } from '../lib/api.js'
+import { disconnectSocket } from '../lib/socket.js'
 
 const AuthContext = createContext(null)
 
@@ -38,6 +39,7 @@ export function AuthProvider({ children }) {
     try {
       await api.post('/auth/logout')
     } finally {
+           disconnectSocket()
       setAccessToken(null)
       setUser(null)
     }

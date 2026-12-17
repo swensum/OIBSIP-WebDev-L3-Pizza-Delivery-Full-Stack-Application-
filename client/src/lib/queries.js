@@ -18,5 +18,5 @@ export const useIngredients = () =>
   useQuery({
     queryKey: ['orders'],
     queryFn: async () => (await api.get('/orders/mine')).data.orders,
-    refetchInterval: 10_000,
+    refetchInterval: 30_000,
   })

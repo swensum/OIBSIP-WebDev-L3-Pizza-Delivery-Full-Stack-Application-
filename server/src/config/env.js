@@ -35,4 +35,8 @@ export const env = {
     keyId: process.env.RAZORPAY_KEY_ID,
     keySecret: process.env.RAZORPAY_KEY_SECRET,
   },
+  jobs: {
+    lowStockCron: process.env.LOW_STOCK_CRON || '*/30 * * * *',
+    lowStockRepeatHours: Number(process.env.LOW_STOCK_REPEAT_HOURS) || 24,
+  },
 }

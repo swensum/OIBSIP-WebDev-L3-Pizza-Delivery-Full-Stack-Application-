@@ -2,8 +2,9 @@ import { Outlet } from 'react-router-dom'
 import Sidebar from '../components/Sidebar.jsx'
 import Topbar from '../components/Topbar.jsx'
 import CartDrawer from '../components/CartDrawer.jsx'
-
+import { useOrderUpdates } from '../lib/useOrderUpdates.js'
 export default function DashboardLayout() {
+  useOrderUpdates()
   return (
     <div className="flex min-h-screen bg-bg">
       <Sidebar />

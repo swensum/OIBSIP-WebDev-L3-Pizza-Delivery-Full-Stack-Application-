@@ -1,14 +1,25 @@
 import { io } from 'socket.io-client'
+import { getAccessToken, refreshSession } from './api.js'
 
-// Created lazily and connected after login so the JWT can be sent in the handshake.
 let socket = null
 
-export function connectSocket(token) {
-  if (socket) socket.disconnect()
+// One shared connection for the whole app. Call it after the user is signed in.
+export function connectSocket() {
+  if (socket) return socket
+
   socket = io(import.meta.env.VITE_SOCKET_URL || '/', {
-    auth: { token },
+    auth: (cb) => cb({ token: getAccessToken() }), // read fresh on every (re)connect
     transports: ['websocket', 'polling'],
   })
+
+  socket.on('connect_error', (err) => {
+    if (err.message !== 'unauthorized') return
+    // Token expired: renew the session, then try again
+    refreshSession()
+      .then(() => setTimeout(() => socket?.connect(), 500))
+      .catch(() => {})
+  })
+
   return socket
 }
 

@@ -13,7 +13,7 @@ let accessToken = null
 export const setAccessToken = (token) => {
   accessToken = token
 }
-
+export const getAccessToken = () => accessToken
 // AuthContext registers this so the UI signs out when a session cannot be renewed.
 let onSessionLost = null
 export const setSessionLostHandler = (fn) => {
