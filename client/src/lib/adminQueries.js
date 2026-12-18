@@ -34,3 +34,21 @@ export function useCreateIngredient() {
     },
   })
 }
+export const useAdminOrders = () =>
+  useQuery({
+    queryKey: ['admin', 'orders'],
+    queryFn: async () => (await api.get('/admin/orders')).data.orders,
+    refetchInterval: 30_000, // safety net; live events refresh it sooner
+  })
+
+// Moves an order to its next status. The server only allows the next step in order.
+export function useUpdateOrderStatus() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async ({ orderNumber, status }) =>
+      (await api.patch(`/admin/orders/${orderNumber}/status`, { status })).data.order,
+    onSuccess: (order) => {
+      queryClient.setQueryData(['admin', 'orders'], (old) => old?.map((o) => (o.id === order.id ? order : o)))
+    },
+  })
+}
