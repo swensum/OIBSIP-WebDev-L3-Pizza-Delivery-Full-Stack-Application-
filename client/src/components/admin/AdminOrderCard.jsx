@@ -4,7 +4,6 @@ import OrderTracker from '../OrderTracker.jsx'
 import { useUpdateOrderStatus } from '../../lib/adminQueries.js'
 import { apiMessage } from '../../lib/apiError.js'
 import { STATUS_LABEL } from '../../lib/orderStatus.js'
-import { timeAgo } from '../../lib/time.js'
 
 const BADGE = {
   received: 'bg-gold/20 text-gold',
@@ -54,10 +53,23 @@ export default function AdminOrderCard({ order }) {
       <header className="flex flex-wrap items-start justify-between gap-2">
         <div>
           <h3 className="font-display text-xl font-bold">#{order.id}</h3>
-          <p className="mt-0.5 flex items-center gap-1.5 text-sm text-muted" title={new Date(order.createdAt).toLocaleString()}>
-            <ModeIcon size={14} aria-hidden />
-            {order.mode === 'pickup' ? 'Pickup' : 'Delivery'} · {timeAgo(order.createdAt)}
-          </p>
+          <p
+  className="mt-0.5 flex items-center gap-1.5 text-xs text-muted"
+  title={new Date(order.createdAt).toLocaleString()}
+>
+  <ModeIcon size={14} aria-hidden />
+  {order.mode === 'pickup' ? 'Pickup' : 'Delivery'}
+  <span>·</span>
+  {new Date(order.createdAt).toLocaleString('en-NP', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: true,
+    timeZone: 'Asia/Kathmandu',
+  })}
+</p>
         </div>
         <span className={`rounded-full px-3 py-1 text-xs font-semibold ${BADGE[order.status]}`}>
           {isNew ? 'New' : STATUS_LABEL[order.status]}

@@ -68,12 +68,16 @@ export default function AdminOrders() {
   const count = (key) => orders.filter(TABS.find((t) => t.key === key).match).length
   const tabs = TABS.map((t) => ({ key: t.key, label: count(t.key) > 0 ? `${t.label} (${count(t.key)})` : t.label }))
 
-  // Kitchen queue: oldest first. Finished orders: newest first.
-  const oldestFirst = ['active', 'received', 'kitchen', 'delivery'].includes(tab)
-  const rows = orders
-    .filter(TABS.find((t) => t.key === tab).match)
-    .sort((a, b) => (oldestFirst ? 1 : -1) * (new Date(a.createdAt) - new Date(b.createdAt)))
+  // Newest orders first, except Kitchen and Delivery queues.
+const oldestFirst = ['kitchen', 'delivery'].includes(tab)
 
+const rows = orders
+  .filter(TABS.find((t) => t.key === tab).match)
+  .sort((a, b) =>
+    oldestFirst
+      ? new Date(a.createdAt) - new Date(b.createdAt)
+      : new Date(b.createdAt) - new Date(a.createdAt)
+  )
   return (
     <div className="mx-auto max-w-6xl space-y-6">
       <div>
