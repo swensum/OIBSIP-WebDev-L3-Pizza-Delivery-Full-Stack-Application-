@@ -1,5 +1,3 @@
-// received -> kitchen -> delivery are the 3 statuses the client asked for.
-// "delivered" is the final state, so finished orders move to "Past orders".
 export const STATUS_FLOW = ['received', 'kitchen', 'delivery', 'delivered']
 
 export const STATUS_LABEL = {
@@ -7,6 +5,7 @@ export const STATUS_LABEL = {
   kitchen: 'In Kitchen',
   delivery: 'Sent to Delivery',
   delivered: 'Delivered',
+  cancelled: 'Cancelled',
 }
 
 export function statusMessage(status, mode) {

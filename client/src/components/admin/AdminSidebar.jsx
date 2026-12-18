@@ -1,5 +1,6 @@
 import { Link, NavLink } from 'react-router-dom'
 import { Boxes, ClipboardList, Flame, ShieldCheck } from 'lucide-react'
+import { useAdminOrders } from '../../lib/adminQueries.js'
 
 const items = [
   { to: '/admin/inventory', label: 'Inventory', icon: Boxes },
@@ -7,6 +8,8 @@ const items = [
 ]
 
 export default function AdminSidebar() {
+  const { data: orders } = useAdminOrders()
+  const newCount = orders?.filter((o) => o.status === 'received').length ?? 0
   return (
     <>
       {/* Desktop: fixed left sidebar */}
@@ -33,6 +36,9 @@ export default function AdminSidebar() {
             >
               <Icon size={18} aria-hidden />
               {label}
+              {to === '/admin/orders' && newCount > 0 && (
+                <span className="ml-auto rounded-full bg-tomato px-2 py-0.5 text-xs font-bold text-white">{newCount}</span>
+              )}
             </NavLink>
           ))}
         </nav>
@@ -50,7 +56,14 @@ export default function AdminSidebar() {
               `flex flex-1 flex-col items-center gap-1 py-2 text-[11px] ${isActive ? 'text-tomato' : 'text-muted'}`
             }
           >
-            <Icon size={20} aria-hidden />
+                        <span className="relative">
+              <Icon size={20} aria-hidden />
+              {to === '/admin/orders' && newCount > 0 && (
+                <span className="absolute -right-2 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-tomato px-1 text-[10px] font-bold text-white">
+                  {newCount}
+                </span>
+              )}
+            </span>
             {label}
           </NavLink>
         ))}

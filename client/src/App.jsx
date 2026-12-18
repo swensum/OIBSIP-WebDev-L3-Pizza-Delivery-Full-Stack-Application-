@@ -8,7 +8,7 @@ import Dashboard from './pages/Dashboard.jsx'
 import Builder from './pages/Builder.jsx'
 import Checkout from './pages/Checkout.jsx'
 import Orders from './pages/Orders.jsx'
-
+import AdminOrders from './pages/admin/AdminOrders.jsx'
 import Login from './pages/auth/Login.jsx'
 import Register from './pages/auth/Register.jsx'
 import VerifyEmail from './pages/auth/VerifyEmail.jsx'
@@ -55,14 +55,13 @@ export default function App() {
       </Route>
 
       {/* Admin area: needs a signed-in admin */}
-     {/* Admin area: needs a signed-in admin */}
-<Route element={<RequireAuth role="admin" />}>
-  <Route path="/admin" element={<AdminLayout />}>
-    <Route index element={<Navigate to="inventory" replace />} />
-    <Route path="inventory" element={<Inventory />} />
-    <Route path="orders" element={<ComingSoon title="Order management" phase="the next step" />} />
-  </Route>
-</Route>
+      <Route element={<RequireAuth role="admin" />}>
+        <Route path="/admin" element={<AdminLayout />}>
+          <Route index element={<Navigate to="inventory" replace />} />
+          <Route path="inventory" element={<Inventory />} />
+          <Route path="orders" element={<AdminOrders />} />
+        </Route>
+      </Route>
 
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
