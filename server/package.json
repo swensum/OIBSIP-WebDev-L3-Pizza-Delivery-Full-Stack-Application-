@@ -10,8 +10,8 @@
     "start": "node src/server.js",
     "dev": "nodemon src/server.js",
     "seed:admin": "node src/scripts/seedAdmin.js",
-    "seed": "node src/scripts/seed.js"
-    
+    "seed": "node src/scripts/seed.js",
+    "job:stock": "node src/scripts/runLowStock.js"
   },
   "license": "ISC",
   "dependencies": {

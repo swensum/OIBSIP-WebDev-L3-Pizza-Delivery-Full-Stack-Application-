@@ -104,7 +104,7 @@ export function sendLowStockEmail(to, items) {
 
   return sendEmail({
     to,
-   subject: `Low stock alert: ${items.length} item${items.length === 1 ? ' needs' : 's need'} restocking`,
+    subject: `Low stock alert: ${items.length} item${items.length === 1 ? ' needs' : 's need'} restocking`,
     text: `These items are below their minimum stock:\n${plain}\n\nOpen the admin dashboard: ${url}`,
     html: layout({
       heading: 'Low stock alert',
