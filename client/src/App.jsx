@@ -8,7 +8,7 @@ import Dashboard from './pages/Dashboard.jsx'
 import Builder from './pages/Builder.jsx'
 import Checkout from './pages/Checkout.jsx'
 import Orders from './pages/Orders.jsx'
-import AdminHome from './pages/AdminHome.jsx'
+
 import Login from './pages/auth/Login.jsx'
 import Register from './pages/auth/Register.jsx'
 import VerifyEmail from './pages/auth/VerifyEmail.jsx'
@@ -17,6 +17,8 @@ import ForgotPassword from './pages/auth/ForgotPassword.jsx'
 import ResetPassword from './pages/auth/ResetPassword.jsx'
 import AdminLogin from './pages/admin/AdminLogin.jsx'
 import { GuestOnly, RequireAuth } from './components/RouteGuards.jsx'
+import AdminLayout from './layouts/AdminLayout.jsx'
+import Inventory from './pages/admin/Inventory.jsx'
 
 export default function App() {
   return (
@@ -53,9 +55,14 @@ export default function App() {
       </Route>
 
       {/* Admin area: needs a signed-in admin */}
-      <Route element={<RequireAuth role="admin" />}>
-        <Route path="/admin" element={<AdminHome />} />
-      </Route>
+     {/* Admin area: needs a signed-in admin */}
+<Route element={<RequireAuth role="admin" />}>
+  <Route path="/admin" element={<AdminLayout />}>
+    <Route index element={<Navigate to="inventory" replace />} />
+    <Route path="inventory" element={<Inventory />} />
+    <Route path="orders" element={<ComingSoon title="Order management" phase="the next step" />} />
+  </Route>
+</Route>
 
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
