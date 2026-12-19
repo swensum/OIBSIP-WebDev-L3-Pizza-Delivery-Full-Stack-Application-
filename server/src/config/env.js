@@ -39,4 +39,9 @@ export const env = {
     lowStockCron: process.env.LOW_STOCK_CRON || '*/30 * * * *',
     lowStockRepeatHours: Number(process.env.LOW_STOCK_REPEAT_HOURS) || 24,
   },
+  cloudinary: {
+  cloudName: process.env.CLOUDINARY_CLOUD_NAME,
+  apiKey: process.env.CLOUDINARY_API_KEY,
+  apiSecret: process.env.CLOUDINARY_API_SECRET,
+},
 }

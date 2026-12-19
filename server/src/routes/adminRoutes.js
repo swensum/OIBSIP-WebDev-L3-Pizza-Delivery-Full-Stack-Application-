@@ -1,5 +1,7 @@
 import { Router } from 'express'
 import { createPizza, listAdminPizzas, updatePizza } from '../controllers/adminPizzaController.js'
+import upload from '../middleware/upload.js'
+import { uploadPizzaImage } from '../controllers/uploadController.js'
 
 import {
   createIngredient,
@@ -25,4 +27,5 @@ router.patch('/orders/:orderNumber/status', validate(orderStatusSchema), updateO
 router.get('/pizzas', listAdminPizzas)
 router.post('/pizzas', validate(createPizzaSchema), createPizza)
 router.patch('/pizzas/:id', validate(updatePizzaSchema), updatePizza)
+router.post('/upload', upload.single('image'), uploadPizzaImage)
 export default router
