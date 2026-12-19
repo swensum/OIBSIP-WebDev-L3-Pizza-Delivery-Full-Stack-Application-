@@ -1,4 +1,6 @@
 import { Router } from 'express'
+import { createPizza, listAdminPizzas, updatePizza } from '../controllers/adminPizzaController.js'
+
 import {
   createIngredient,
   listIngredients,
@@ -8,7 +10,7 @@ import {
 } from '../controllers/adminController.js'
 import { protect, restrictTo } from '../middleware/auth.js'
 import { validate } from '../middleware/validate.js'
-import { createIngredientSchema, orderStatusSchema, updateIngredientSchema } from '../validators/admin.js'
+import { createIngredientSchema, orderStatusSchema, updateIngredientSchema, createPizzaSchema, updatePizzaSchema } from '../validators/admin.js'
 
 const router = Router()
 
@@ -20,5 +22,7 @@ router.patch('/ingredients/:id', validate(updateIngredientSchema), updateIngredi
 
 router.get('/orders', listOrders)
 router.patch('/orders/:orderNumber/status', validate(orderStatusSchema), updateOrderStatus)
-
+router.get('/pizzas', listAdminPizzas)
+router.post('/pizzas', validate(createPizzaSchema), createPizza)
+router.patch('/pizzas/:id', validate(updatePizzaSchema), updatePizza)
 export default router

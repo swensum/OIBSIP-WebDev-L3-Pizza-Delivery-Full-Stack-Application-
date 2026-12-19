@@ -52,3 +52,32 @@ export function useUpdateOrderStatus() {
     },
   })
 }
+
+export const useAdminPizzas = () =>
+  useQuery({
+    queryKey: ['admin', 'pizzas'],
+    queryFn: async () => (await api.get('/admin/pizzas')).data.pizzas,
+    refetchInterval: 30_000,
+  })
+
+export function useCreatePizza() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async (body) => (await api.post('/admin/pizzas', body)).data.pizza,
+    onSuccess: (pizza) => {
+      queryClient.setQueryData(['admin', 'pizzas'], (old) => (old ? [...old, pizza] : [pizza]))
+      queryClient.invalidateQueries({ queryKey: ['pizzas'] }) // the customer menu
+    },
+  })
+}
+
+export function useUpdatePizza() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async ({ id, changes }) => (await api.patch(`/admin/pizzas/${id}`, changes)).data.pizza,
+    onSuccess: (pizza) => {
+      queryClient.setQueryData(['admin', 'pizzas'], (old) => old?.map((p) => (p._id === pizza._id ? pizza : p)))
+      queryClient.invalidateQueries({ queryKey: ['pizzas'] })
+    },
+  })
+}
