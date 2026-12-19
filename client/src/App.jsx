@@ -18,6 +18,7 @@ import ResetPassword from './pages/auth/ResetPassword.jsx'
 import AdminLogin from './pages/admin/AdminLogin.jsx'
 import { GuestOnly, RequireAuth } from './components/RouteGuards.jsx'
 import AdminLayout from './layouts/AdminLayout.jsx'
+import AdminMenu from './pages/admin/AdminMenu.jsx'
 import Inventory from './pages/admin/Inventory.jsx'
 
 export default function App() {
@@ -60,6 +61,7 @@ export default function App() {
           <Route index element={<Navigate to="inventory" replace />} />
           <Route path="inventory" element={<Inventory />} />
           <Route path="orders" element={<AdminOrders />} />
+          <Route path="menu" element={<AdminMenu />} />
         </Route>
       </Route>
 

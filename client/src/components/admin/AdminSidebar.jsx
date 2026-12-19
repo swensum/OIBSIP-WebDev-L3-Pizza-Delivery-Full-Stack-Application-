@@ -1,12 +1,11 @@
 import { Link, NavLink } from 'react-router-dom'
-import { Boxes, ClipboardList, Flame, ShieldCheck } from 'lucide-react'
+import { Boxes, ClipboardList, Flame, Pizza, ShieldCheck } from 'lucide-react'
 import { useAdminOrders } from '../../lib/adminQueries.js'
-
 const items = [
   { to: '/admin/inventory', label: 'Inventory', icon: Boxes },
+  { to: '/admin/menu', label: 'Menu', icon: Pizza },
   { to: '/admin/orders', label: 'Orders', icon: ClipboardList },
 ]
-
 export default function AdminSidebar() {
   const { data: orders } = useAdminOrders()
   const newCount = orders?.filter((o) => o.status === 'received').length ?? 0
