@@ -5,6 +5,7 @@ import toast from 'react-hot-toast'
 import PizzaPreview from '../PizzaPreview.jsx'
 import { useAdminIngredients, useCreatePizza, useUpdatePizza } from '../../lib/adminQueries.js'
 import { apiDetails, apiMessage } from '../../lib/apiError.js'
+import { api } from '../../lib/api.js'
 
 const inputCls =
   'w-full rounded-xl border border-line bg-bg px-4 py-2.5 text-sm outline-none transition-shadow placeholder:text-muted focus:border-gold focus:ring-2 focus:ring-gold/25'
@@ -52,6 +53,9 @@ export default function PizzaModal({ pizza, onClose }) {
     isActive: pizza?.isActive ?? true,
   })
   const [errors, setErrors] = useState({})
+  const [selectedImage, setSelectedImage] = useState(null)
+const [uploading, setUploading] = useState(false)
+const [previewUrl, setPreviewUrl] = useState('')
 
   useEffect(() => {
     const onKey = (e) => e.key === 'Escape' && onClose()
@@ -59,6 +63,17 @@ export default function PizzaModal({ pizza, onClose }) {
     return () => window.removeEventListener('keydown', onKey)
   }, [onClose])
 
+  useEffect(() => {
+  if (!selectedImage) {
+    setPreviewUrl('')
+    return
+  }
+
+  const url = URL.createObjectURL(selectedImage)
+  setPreviewUrl(url)
+
+  return () => URL.revokeObjectURL(url)
+}, [selectedImage])
   const set = (field, value) => {
     setForm((f) => ({ ...f, [field]: value }))
     setErrors((er) => (er[field] ? { ...er, [field]: undefined } : er))
@@ -75,6 +90,35 @@ export default function PizzaModal({ pizza, onClose }) {
     (ingredients ?? []).filter((i) => i.type === type && (i.isActive || chosen.includes(i._id)))
 
   const slugOf = (id) => ingredients?.find((i) => i._id === id)?.slug
+  const handleImageUpload = async () => {
+  if (!selectedImage) {
+    toast.error('Please select an image first.')
+    return
+  }
+
+  if (selectedImage.size > 5 * 1024 * 1024) {
+    toast.error('Image must be smaller than 5 MB.')
+    return
+  }
+
+  const formData = new FormData()
+  formData.append('image', selectedImage)
+
+  try {
+    setUploading(true)
+
+    const response = await api.post('/admin/upload', formData)
+
+    set('image', response.data.image)
+    setSelectedImage(null)
+
+    toast.success('Pizza image uploaded successfully.')
+  } catch (error) {
+    toast.error(apiMessage(error))
+  } finally {
+    setUploading(false)
+  }
+}
 
   const submit = async (e) => {
     e.preventDefault()
