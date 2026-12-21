@@ -1,15 +1,18 @@
 import { useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
-import { Bell, Moon, Search, ShoppingBag, Sun } from 'lucide-react'
-import { useCartStore } from '../store/cartStore.js'
-import { applyTheme, getTheme } from '../lib/theme.js'
-import { LogOut } from 'lucide-react'
+import { Link, useSearchParams } from 'react-router-dom'
+import { Bell, LogOut, Moon, Search, ShoppingBag, Sun } from 'lucide-react'
 import toast from 'react-hot-toast'
+import { useCartStore } from '../store/cartStore.js'
 import { useAuth } from '../context/AuthContext.jsx'
+import { applyTheme, getTheme } from '../lib/theme.js'
+
 export default function Topbar() {
   const [params, setParams] = useSearchParams()
   const [theme, setTheme] = useState(getTheme())
   const count = useCartStore((s) => s.items.reduce((n, i) => n + i.qty, 0))
+  const openCart = useCartStore((s) => s.openCart)
+  const { user, logout } = useAuth()
+  const initial = user?.name?.[0]?.toUpperCase() || 'G'
 
   // The search text lives in the URL (?q=...) so the dashboard page can read it.
   const onSearch = (e) => {
@@ -18,19 +21,18 @@ export default function Topbar() {
     else next.delete('q')
     setParams(next, { replace: true })
   }
-  const openCart = useCartStore((s) => s.openCart)
+
   const toggleTheme = () => {
     const next = theme === 'dark' ? 'light' : 'dark'
     applyTheme(next)
     setTheme(next)
   }
-  const { user, logout } = useAuth()
-  const initial = user?.name?.[0]?.toUpperCase() || 'G'
 
   const handleLogout = async () => {
     await logout()
     toast.success('Signed out')
   }
+
   const iconBtn =
     'relative flex h-11 w-11 items-center justify-center rounded-full border border-line bg-surface text-muted transition-colors hover:text-ink'
 
@@ -65,20 +67,20 @@ export default function Topbar() {
         {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
       </button>
 
-      {/* Placeholder until login exists (Phase 2) */}
-      <div className="hidden items-center gap-3 pl-2 sm:flex">
-  <div className="flex h-11 w-11 items-center justify-center rounded-full bg-tomato font-semibold text-white">
-    {initial}
-  </div>
-  <div className="max-w-[10rem] leading-tight">
-    <p className="truncate text-sm font-semibold">{user?.name}</p>
-    <p className="truncate text-xs text-muted">{user?.email}</p>
-  </div>
-</div>
+      {/* Avatar and name: opens the Profile page */}
+      <Link to="/app/profile" className="hidden items-center gap-3 pl-2 sm:flex" title="Your profile">
+        <div className="flex h-11 w-11 items-center justify-center rounded-full bg-tomato font-semibold text-white">
+          {initial}
+        </div>
+        <div className="max-w-[10rem] leading-tight">
+          <p className="truncate text-sm font-semibold">{user?.name}</p>
+          <p className="truncate text-xs text-muted">{user?.email}</p>
+        </div>
+      </Link>
 
-<button onClick={handleLogout} className={iconBtn} aria-label="Sign out" title="Sign out">
-  <LogOut size={18} />
-</button>
+      <button onClick={handleLogout} className={iconBtn} aria-label="Sign out" title="Sign out">
+        <LogOut size={18} />
+      </button>
     </header>
   )
 }

@@ -16,6 +16,7 @@ import VerifyLink from './pages/auth/VerifyLink.jsx'
 import ForgotPassword from './pages/auth/ForgotPassword.jsx'
 import ResetPassword from './pages/auth/ResetPassword.jsx'
 import AdminLogin from './pages/admin/AdminLogin.jsx'
+import Profile from './pages/Profile.jsx'
 import { GuestOnly, RequireAuth } from './components/RouteGuards.jsx'
 import AdminLayout from './layouts/AdminLayout.jsx'
 import AdminMenu from './pages/admin/AdminMenu.jsx'
@@ -51,7 +52,7 @@ export default function App() {
           <Route path="build" element={<Builder />} />
           <Route path="orders" element={<Orders />} />
           <Route path="checkout" element={<Checkout />} />
-          <Route path="profile" element={<ComingSoon title="Profile" phase="a later phase" />} />
+          <Route path="profile" element={<Profile />} />
         </Route>
       </Route>
 
