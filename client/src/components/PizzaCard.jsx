@@ -86,7 +86,7 @@ export default function PizzaCard({ pizza }) {
 
   return (
     <article className="group flex flex-col overflow-hidden rounded-2xl border border-line bg-surface transition-transform hover:-translate-y-1">
-      <div className="relative aspect-[16/10] overflow-hidden">
+      <div className="relative aspect-[4/3] overflow-hidden">
         {pizza.image ? (
           <img
             src={pizza.image}

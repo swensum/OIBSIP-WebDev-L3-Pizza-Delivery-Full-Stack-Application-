@@ -386,7 +386,7 @@ export default function PizzaModal({ pizza, onClose }) {
                                         <img
                                             src={previewUrl || form.image}
                                             alt="Pizza preview"
-                                            className="h-44 w-full object-cover"
+                                             className="aspect-[4/3] w-full object-cover"
                                         />
                                     </div>
                                 )}
