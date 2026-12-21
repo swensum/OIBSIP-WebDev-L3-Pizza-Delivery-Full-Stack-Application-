@@ -179,3 +179,28 @@ export const checkResetToken = asyncHandler(async (req, res) => {
   if (!valid) throw ApiError.badRequest('This reset link is invalid or has expired')
   res.json({ valid: true })
 })
+export const updateMe = asyncHandler(async (req, res) => {
+  req.user.name = req.body.name
+  await req.user.save({ validateModifiedOnly: true })
+  res.json({ user: req.user })
+})
+export const changePassword = asyncHandler(async (req, res) => {
+  const { currentPassword, newPassword } = req.body
+
+  const user = await User.findById(req.user._id).select('+password')
+  if (!(await user.comparePassword(currentPassword))) {
+    throw ApiError.badRequest('Your current password is incorrect', { currentPassword: 'Your current password is incorrect' })
+  }
+  if (currentPassword === newPassword) {
+    throw ApiError.badRequest('Choose a different password', {
+      newPassword: 'The new password must be different from the current one',
+    })
+  }
+
+  user.password = newPassword // hashed automatically on save
+  await user.save({ validateModifiedOnly: true })
+
+  // Start a fresh session here. The old refresh token stops working, so other devices are signed out.
+  const accessToken = await startSession(res, user)
+  res.json({ accessToken, user, message: 'Password updated' })
+})

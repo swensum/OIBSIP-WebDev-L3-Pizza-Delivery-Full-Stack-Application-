@@ -44,7 +44,9 @@ api.interceptors.response.use(
   (res) => res,
   async (error) => {
     const original = error.config
-    const isAuthCall = original?.url?.startsWith('/auth/')
+    const isAuthCall = /^\/auth\/(login|admin\/login|register|refresh|logout|forgot-password|reset-password|verify-email|resend-verification)/.test(
+  original?.url ?? '',
+)
 
     // Access token expired: renew it once, then repeat the request.
     if (error.response?.status === 401 && original && !original._retry && !isAuthCall) {

@@ -5,7 +5,6 @@ export function useAuthForm(initial) {
   const [errors, setErrors] = useState({})
   const [loading, setLoading] = useState(false)
 
-  // Spread onto <AuthField {...bind('email')} />
   const bind = (name) => ({
     name,
     value: values[name],
@@ -17,5 +16,10 @@ export function useAuthForm(initial) {
     },
   })
 
-  return { values, errors, setErrors, loading, setLoading, bind }
+  const reset = () => {
+    setValues(initial)
+    setErrors({})
+  }
+
+  return { values, errors, setErrors, loading, setLoading, bind, reset }
 }

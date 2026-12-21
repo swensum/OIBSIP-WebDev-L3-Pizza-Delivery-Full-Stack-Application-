@@ -24,3 +24,11 @@ export const emailSchema = z.object({ email })
 export const tokenSchema = z.object({ token: z.string().min(10, 'Invalid link') })
 
 export const resetSchema = z.object({ password })
+export const updateProfileSchema = z.object({
+  name: z.string().trim().min(2, 'Please enter your name').max(60, 'Name is too long'),
+})
+
+export const changePasswordSchema = z.object({
+  currentPassword: z.string().min(1, 'Enter your current password'),
+  newPassword: password,
+})
