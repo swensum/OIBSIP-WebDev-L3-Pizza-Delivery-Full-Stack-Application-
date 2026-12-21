@@ -25,10 +25,11 @@ export default function AdminPizzaCard({ pizza, onEdit }) {
   const recipe = [base, sauce, cheese, ...veggies].filter(Boolean).map((i) => i.name).join(' · ')
 
   return (
-    <article className={`flex flex-col overflow-hidden rounded-2xl border border-line bg-surface ${pizza.isActive ? '' : 'opacity-70'}`}>
-      <div className="relative aspect-[16/9] overflow-hidden">
+    <article className={`flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-surface ${pizza.isActive ? '' : 'opacity-70'}`}>
+      {/* 4:3 shows much more of the photo than 16:9 did */}
+      <div className="relative aspect-[4/3] overflow-hidden bg-surface-2">
         {pizza.image ? (
-          <img src={pizza.image} alt={pizza.name} loading="lazy" className="h-full w-full object-cover" />
+          <img src={pizza.image} alt={pizza.name} loading="lazy" className="h-full w-full object-cover object-center" />
         ) : (
           <div
             className="flex h-full w-full items-center justify-center bg-gradient-to-br from-gold/40 via-tomato/40 to-tomato/70 text-5xl"
@@ -45,8 +46,11 @@ export default function AdminPizzaCard({ pizza, onEdit }) {
       <div className="flex flex-1 flex-col p-4">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <h3 className="font-display text-lg font-bold leading-tight">{pizza.name}</h3>
-            {pizza.tags.length > 0 && <p className="mt-0.5 text-xs capitalize text-muted">{pizza.tags.join(' · ')}</p>}
+            <h3 className="truncate font-display text-lg font-bold leading-tight" title={pizza.name}>
+              {pizza.name}
+            </h3>
+            {/* Always one line tall, even when a pizza has no tags */}
+            <p className="mt-0.5 h-4 truncate text-xs capitalize leading-4 text-muted">{pizza.tags.join(' · ')}</p>
           </div>
           <button
             onClick={() => onEdit(pizza)}
@@ -58,32 +62,38 @@ export default function AdminPizzaCard({ pizza, onEdit }) {
           </button>
         </div>
 
-        <p className="mt-2 line-clamp-2 text-[13px] leading-5 text-muted">{pizza.description}</p>
-        <p className="mt-2 line-clamp-2 text-xs text-muted">
+        {/* Exactly two lines each, so every card lines up */}
+        <p className="mt-2 line-clamp-2 min-h-[2.5rem] text-[13px] leading-5 text-muted" title={pizza.description}>
+          {pizza.description}
+        </p>
+        <p className="mt-2 line-clamp-2 min-h-[2rem] text-xs leading-4 text-muted" title={recipe}>
           <span className="font-semibold text-ink">Recipe: </span>
           {recipe || 'Not set'}
         </p>
 
-        <div className="mt-3 flex gap-2 text-sm">
-          {['S', 'M', 'L'].map((s) => (
-            <span key={s} className="rounded-full border border-line px-3 py-1">
-              <span className="text-muted">{s}</span> ₹{pizza.prices[s]}
-            </span>
-          ))}
-        </div>
+        {/* Pinned to the bottom of the card */}
+        <div className="mt-auto">
+          <div className="mt-3 flex gap-2 text-sm">
+            {['S', 'M', 'L'].map((s) => (
+              <span key={s} className="rounded-full border border-line px-3 py-1">
+                <span className="text-muted">{s}</span> ₹{pizza.prices[s]}
+              </span>
+            ))}
+          </div>
 
-        <div className="mt-4 flex items-center justify-between border-t border-line pt-3">
-          <span className="text-sm font-medium">On the menu</span>
-          <button
-            role="switch"
-            aria-checked={pizza.isActive}
-            aria-label={`Show ${pizza.name} on the customer menu`}
-            onClick={toggleVisible}
-            disabled={update.isPending}
-            className={`relative h-6 w-11 shrink-0 rounded-full transition-colors disabled:opacity-60 ${pizza.isActive ? 'bg-basil' : 'bg-line'}`}
-          >
-            <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white transition-all ${pizza.isActive ? 'left-[22px]' : 'left-0.5'}`} />
-          </button>
+          <div className="mt-4 flex items-center justify-between border-t border-line pt-3">
+            <span className="text-sm font-medium">On the menu</span>
+            <button
+              role="switch"
+              aria-checked={pizza.isActive}
+              aria-label={`Show ${pizza.name} on the customer menu`}
+              onClick={toggleVisible}
+              disabled={update.isPending}
+              className={`relative h-6 w-11 shrink-0 rounded-full transition-colors disabled:opacity-60 ${pizza.isActive ? 'bg-basil' : 'bg-line'}`}
+            >
+              <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white transition-all ${pizza.isActive ? 'left-[22px]' : 'left-0.5'}`} />
+            </button>
+          </div>
         </div>
       </div>
     </article>

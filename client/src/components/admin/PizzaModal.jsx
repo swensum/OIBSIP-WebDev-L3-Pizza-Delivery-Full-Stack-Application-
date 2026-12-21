@@ -133,6 +133,13 @@ export default function PizzaModal({ pizza, onClose }) {
         try {
             // Automatically upload the selected image before saving the pizza.
             if (selectedImage) {
+                const allowedTypes = ['image/jpeg', 'image/png', 'image/webp']
+
+                if (!allowedTypes.includes(selectedImage.type)) {
+                    toast.error('Only JPG, PNG, and WebP images are allowed.')
+                    return
+                }
+
                 if (selectedImage.size > 5 * 1024 * 1024) {
                     toast.error('Image must be smaller than 5 MB.')
                     return
