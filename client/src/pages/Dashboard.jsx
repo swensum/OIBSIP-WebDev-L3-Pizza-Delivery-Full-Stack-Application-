@@ -3,23 +3,24 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { Pizza, SearchX } from 'lucide-react'
 import PizzaCard from '../components/PizzaCard.jsx'
-
 import CategoryTabs from '../components/CategoryTabs.jsx'
-import OrderTracker from '../components/OrderTracker.jsx'
-import { STATUS_LABEL } from '../lib/orderStatus.js'
-import { useMyOrders, usePizzas } from '../lib/queries.js'
+import { usePizzas } from '../lib/queries.js'
 import { useAuth } from '../context/AuthContext.jsx'
 
+const filters = [
+  { key: 'all', label: 'All' },
+  { key: 'veg', label: 'Veg' },
+  { key: 'spicy', label: 'Spicy' },
+  { key: 'bestseller', label: 'Bestsellers' },
+]
 
 export default function Dashboard() {
   const [params] = useSearchParams()
   const [active, setActive] = useState('all')
-  const { user } = useAuth() 
- const { data: orders } = useMyOrders()
-const activeOrder = orders?.find((o) => o.status !== 'delivered')
+  const { user } = useAuth()
   const { data: pizzas, isLoading, isError, refetch } = usePizzas()
   const q = (params.get('q') || '').trim().toLowerCase()
-  
+
   const visible = useMemo(
     () =>
       (pizzas ?? []).filter((p) => {
@@ -30,13 +31,7 @@ const activeOrder = orders?.find((o) => o.status !== 'delivered')
       }),
     [active, q, pizzas],
   )
-  const filters = [
-    { key: 'all', label: 'All' },
-    { key: 'veg', label: 'Veg' },
-    { key: 'spicy', label: 'Spicy' },
-    { key: 'bestseller', label: 'Bestsellers' },
-  ]
-  
+
   return (
     <div className="mx-auto max-w-6xl space-y-8">
       {/* Welcome banner */}
@@ -59,14 +54,12 @@ const activeOrder = orders?.find((o) => o.status !== 'delivered')
         </Link>
       </section>
 
-      {/* Filters */}
+      {/* Filters + pizzas */}
       <section>
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <h2 className="font-display text-2xl font-bold">Our pizzas</h2>
           <CategoryTabs items={filters} active={active} onChange={setActive} />
         </div>
-
-        {/* Grid */}
 
         {isLoading ? (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
@@ -106,23 +99,6 @@ const activeOrder = orders?.find((o) => o.status !== 'delivered')
           </div>
         )}
       </section>
-
-      {activeOrder && (
-        <section className="rounded-2xl border border-line bg-surface p-5">
-          <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-widest text-gold">Live order</p>
-              <h2 className="font-display text-xl font-bold">
-                #{activeOrder.id} · {STATUS_LABEL[activeOrder.status]}
-              </h2>
-            </div>
-            <Link to="/app/orders" className="text-sm font-semibold text-gold underline-offset-4 hover:underline">
-              View details
-            </Link>
-          </div>
-          <OrderTracker status={activeOrder.status} mode={activeOrder.mode} />
-        </section>
-      )}
     </div>
   )
 }
