@@ -1,5 +1,5 @@
 
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   BadgeCheck,
@@ -33,7 +33,11 @@ export default function Profile() {
   const [passwordOpen, setPasswordOpen] = useState(false)
   const [showPwRules, setShowPwRules] = useState(false)
   const [loggingOut, setLoggingOut] = useState(false)
-
+const nameCardRef = useRef(null)
+const openName = () => {
+  setNameOpen(true)
+  setTimeout(() => nameCardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50)
+}
   const nameForm = useAuthForm({ name: user.name })
   const pwForm = useAuthForm({
     currentPassword: '',
@@ -201,7 +205,7 @@ export default function Profile() {
 
           <button
             type="button"
-            onClick={() => setNameOpen((v) => !v)}
+           onClick={openName}
             className="inline-flex items-center justify-center gap-2 rounded-full border border-line bg-surface px-5 py-2.5 text-sm font-semibold transition-colors hover:border-gold hover:text-gold"
           >
             <Pencil size={15} />
@@ -254,7 +258,7 @@ export default function Profile() {
         <div className="space-y-3">
 
           {/* Edit name */}
-          <div className={settingsCard}>
+          <div ref={nameCardRef} className={settingsCard}>
             <button
               type="button"
               onClick={() => setNameOpen((v) => !v)}
