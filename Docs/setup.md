@@ -1,404 +1,211 @@
-# Forno Setup Guide
+# Setup Guide
 
 **Version 1.0 · Last updated 22 December 2026**
 
-This guide explains how to install Forno and run the React frontend and
-Express backend locally.
+How to install and run Forno on your own computer, from nothing to a working app.
 
-## 1. Prerequisites
+---
 
-Install:
+## 1. What you need
 
--   Node.js **22 LTS** (recommended for a consistent development
-    environment).
--   npm (included with Node.js).
--   Git.
--   A MongoDB Atlas account and a database user.
--   A Mailtrap sandbox or another SMTP provider for account emails.
--   Razorpay test-mode API keys.
--   A Cloudinary account for menu image uploads.
+| Requirement | Notes |
+|---|---|
+| **Node.js** 20 or newer | 22 LTS is recommended. Check with `node -v` |
+| **npm** | Comes with Node.js |
+| **A code editor** | For example VS Code |
+| **MongoDB Atlas account** | Free tier is enough |
+| **Razorpay account** | Used in **Test Mode** only |
+| **Mailtrap account** | A free fake inbox for development emails |
+| **Cloudinary account** | Stores pizza photos |
 
-Check Node.js and npm:
+## 2. Create the online services
 
-``` bash
-node --version
-npm --version
+### 2.1 MongoDB Atlas (database)
+
+1. Create a free **M0** cluster at mongodb.com/atlas.
+2. **Database Access → Add New Database User.** Choose a username and a password made of letters and numbers only (special characters such as `@` or `#` break the connection string).
+3. **Network Access → Add IP Address.** For development choose **Allow access from anywhere** (`0.0.0.0/0`), then wait until it shows *Active*. Without this step the server cannot connect.
+4. **Database → Connect → Drivers.** Copy the connection string and add the database name `/forno` before the `?`:
+
+```
+mongodb+srv://USER:PASSWORD@cluster0.xxxxx.mongodb.net/forno?retryWrites=true&w=majority
 ```
 
-Use a supported Node.js release for the installed Vite version. If Vite
-reports that your Node.js version is unsupported, upgrade Node.js before
-troubleshooting the application.
+### 2.2 Razorpay (payments, test mode)
 
-## 2. Get the project
+1. Sign up at razorpay.com and switch the dashboard toggle to **Test Mode**.
+2. **Account & Settings → API Keys → Generate Test Key.**
+3. Copy the **Key Id** (starts with `rzp_test_`) and the **Key Secret**. The secret is shown only once. Never put it in the website code or share it.
 
-Clone the repository, or open the existing project directory:
+### 2.3 Mailtrap (development email)
 
-``` bash
-git clone <YOUR_REPOSITORY_URL>
-cd forno
-```
+1. Sign up at mailtrap.io and open **Email Testing → Inboxes → My Inbox**.
+2. Open **SMTP Settings** and choose **Nodemailer** under integrations.
+3. Note the host (`sandbox.smtp.mailtrap.io`), port (`2525`), username and password.
 
-The expected top-level layout is:
+All emails sent by the app (verification, password reset, low-stock alerts) arrive in this inbox instead of real mailboxes.
 
-``` text
-forno/
-├── client/
-├── server/
-└── docs/
-```
+### 2.4 Cloudinary (images)
 
-Do not run frontend commands from the repository root. Run them from
-`client/`; run backend commands from `server/`.
+Create an account and note the **cloud name**, **API key** and **API secret** from the dashboard.
 
-## 3. Configure MongoDB Atlas
+## 3. Get the code and install
 
-1.  Create or select a MongoDB Atlas cluster.
-2.  Create a database user with a strong password.
-3.  Configure Atlas Network Access to allow connections from your
-    development machine. For production, restrict access appropriately
-    rather than leaving broad access permanently enabled.
-4.  Copy the Node.js connection string.
-5.  Use the database name `forno` in the URI.
-
-Example format (replace every placeholder):
-
-``` text
-mongodb+srv://<DB_USER>:<DB_PASSWORD>@<CLUSTER_HOST>/forno?retryWrites=true&w=majority
-```
-
-If the password contains reserved URL characters, URL-encode them before
-placing the password in the URI.
-
-Forno uses MongoDB transactions for safe stock/payment operations. Use
-MongoDB Atlas or another MongoDB deployment configured as a replica set;
-a basic standalone MongoDB process may not support the required
-transactions.
-
-## 4. Configure the backend
-
-From the `server/` directory:
-
-``` bash
+```bash
+# inside the project folder
 cd server
+npm install
+
+cd ../client
 npm install
 ```
 
-Create a local `.env` file by copying `.env.example`:
+## 4. Configure the server
 
-``` bash
+Copy the example file and fill it in:
+
+```bash
+cd server
 cp .env.example .env
 ```
 
-Open `server/.env` and replace all example values. Never commit `.env`.
+| Variable | Value |
+|---|---|
+| `NODE_ENV` | `development` |
+| `PORT` | `5001` (on a Mac, port 5000 is used by AirPlay) |
+| `CLIENT_URL` | `http://localhost:5173` |
+| `MONGO_URI` | The Atlas connection string from step 2.1 |
+| `JWT_ACCESS_SECRET` | A long random string (see below) |
+| `JWT_REFRESH_SECRET` | A **different** long random string |
+| `JWT_ACCESS_EXPIRES` | `15m` |
+| `JWT_REFRESH_EXPIRES_DAYS` | `7` |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` | From Mailtrap |
+| `EMAIL_FROM` | `"Forno <no-reply@forno.com>"` |
+| `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` | Your **test** keys |
+| `CLOUDINARY_*` | Cloud name, API key and API secret, named as in the upload configuration |
+| `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` | The first admin account (password: 8+ characters, a letter and a number) |
+| `LOW_STOCK_CRON` | `"*/30 * * * *"` (keep the quotes) |
+| `LOW_STOCK_REPEAT_HOURS` | `24` |
 
-### Backend environment variables
+Create each secret with:
 
-  ------------------------------------------------------------------------------------
-  Variable                             Required by startup? Purpose
-  ---------------------------- ---------------------------- --------------------------
-  `PORT`                                                 No Local server port.
-                                                            `env.js` defaults to
-                                                            `5000` if unset.
-
-  `NODE_ENV`                                             No Use `development` locally
-                                                            and `production` when
-                                                            deployed.
-
-  `CLIENT_URL`                                           No Exact frontend origin
-                                                            allowed by the backend
-                                                            CORS configuration. Local
-                                                            default is
-                                                            `http://localhost:5173`.
-
-  `MONGO_URI`                                       **Yes** MongoDB connection string,
-                                                            with database name
-                                                            `forno`.
-
-  `JWT_ACCESS_SECRET`                               **Yes** Secret used to sign access
-                                                            tokens. Generate a long,
-                                                            random value.
-
-  `JWT_REFRESH_SECRET`                              **Yes** Separate long, random
-                                                            refresh-token secret.
-
-  `JWT_ACCESS_EXPIRES`                                   No Access-token lifetime;
-                                                            default `15m`.
-
-  `JWT_REFRESH_EXPIRES_DAYS`                             No Refresh-cookie lifetime in
-                                                            days; default `7`.
-
-  `SMTP_HOST`                            For email features SMTP server hostname, such
-                                                            as the Mailtrap sandbox
-                                                            host.
-
-  `SMTP_PORT`                            For email features SMTP port; example
-                                                            Mailtrap sandbox port is
-                                                            `2525`.
-
-  `SMTP_USER`                            For email features SMTP username.
-
-  `SMTP_PASS`                            For email features SMTP password.
-
-  `EMAIL_FROM`                                           No Sender address. This is
-                                                            the variable read by the
-                                                            supplied `env.js`.
-
-  `ADMIN_NAME`                            For admin seeding Name used by the admin
-                                                            seed script.
-
-  `ADMIN_EMAIL`                           For admin seeding Email used by the admin
-                                                            seed script.
-
-  `ADMIN_PASSWORD`                        For admin seeding Initial admin password.
-                                                            Use a strong, unique
-                                                            password.
-
-  `ADMIN_ALERT_EMAIL`                              Optional Intended recipient for
-                                                            low-stock notifications;
-                                                            confirm how the current
-                                                            settings/alert code uses
-                                                            it.
-
-  `RAZORPAY_KEY_ID`                             For payment Razorpay key ID. Use test
-                                                            keys during development.
-
-  `RAZORPAY_KEY_SECRET`                         For payment Razorpay secret.
-                                                            Server-side only; never
-                                                            expose it in frontend
-                                                            variables.
-
-  `LOW_STOCK_CRON`                                       No Cron expression; default
-                                                            `*/30 * * * *` (every 30
-                                                            minutes).
-
-  `LOW_STOCK_REPEAT_HOURS`                               No Repeat-alert interval;
-                                                            default `24`.
-
-  `CLOUDINARY_CLOUD_NAME`                  For image upload Cloudinary cloud name.
-
-  `CLOUDINARY_API_KEY`                     For image upload Cloudinary API key.
-
-  `CLOUDINARY_API_SECRET`                  For image upload Cloudinary API secret.
-  ------------------------------------------------------------------------------------
-
-The supplied `env.js` refuses to start unless `MONGO_URI`,
-`JWT_ACCESS_SECRET` and `JWT_REFRESH_SECRET` are set. Other integrations
-may fail or be unavailable until their own credentials are configured.
-
-### Correct the supplied `.env.example` before using it
-
-The provided example contains a duplicated assignment:
-
-``` dotenv
-MONGO_URI=MONGO_URI=mongodb+srv://...
+```bash
+node -p "require('crypto').randomBytes(48).toString('hex')"
 ```
 
-It must be a single assignment:
+Run it twice, once for each secret.
 
-``` dotenv
-MONGO_URI=mongodb+srv://<DB_USER>:<DB_PASSWORD>@<CLUSTER_HOST>/forno?retryWrites=true&w=majority
+**Never share or commit `.env`.** It is excluded by `.gitignore`.
+
+## 5. Load the starting data
+
+From the `server` folder:
+
+```bash
+npm run seed         # 22 ingredients, 6 pizzas, default settings
+npm run seed:admin   # creates the admin from ADMIN_EMAIL / ADMIN_PASSWORD
 ```
 
-The supplied `env.js` reads `EMAIL_FROM`, not `MAIL_FROM`. Use:
+Both can be repeated safely. The seed never resets stock levels.
 
-``` dotenv
-EMAIL_FROM="Forno <no-reply@example.com>"
+## 6. Connect the website to the server
+
+The website talks to the server through a development proxy. Make sure `client/vite.config.js` contains:
+
+```javascript
+server: {
+  proxy: {
+    '/api': 'http://localhost:5001',
+    '/socket.io': { target: 'http://localhost:5001', ws: true },
+  },
+},
 ```
 
-The sample `PORT=5001` is valid if you want to use port 5001 locally. If
-you leave it unset, the supplied `env.js` defaults to 5000. Keep the
-frontend API configuration in sync with the port actually used by the
-backend.
+(Use the same port as `PORT` in the server settings.)
 
-The sample `.env.example` includes `RAZORPAY_WEBHOOK_SECRET`, but the
-supplied `env.js` does not read it. The documented implementation
-currently has no Razorpay webhook handler. Do not treat webhook
-processing as configured or implemented just because the variable
-appears in the example.
+## 7. Run it
 
-Generate strong, different JWT secrets. For example, on macOS/Linux:
+Open **two terminals**.
 
-``` bash
-openssl rand -hex 32
-```
-
-Run it twice, once for each JWT secret.
-
-## 5. Seed the database
-
-With the backend `.env` configured, run:
-
-``` bash
-npm run seed
-```
-
-This seeds the initial menu and ingredient data. The project
-documentation says this script can be run repeatedly and does not reset
-existing stock.
-
-Create the admin account:
-
-``` bash
-npm run seed:admin
-```
-
-The admin seed script reads the admin values from the backend
-environment. Keep the initial admin password private and change it from
-the sample value before running the script.
-
-Do not run seed commands against a production database unless you have
-confirmed the target database and understand the script's effects.
-
-## 6. Start the backend
-
-From `server/`:
-
-``` bash
+```bash
+# Terminal 1
+cd server
 npm run dev
 ```
 
-The backend uses Nodemon for development. The server should connect to
-MongoDB and listen on the configured port.
+You should see:
 
-Check the health endpoint in a browser or API client:
-
-``` text
-http://localhost:5000/health
+```
+MongoDB connected: ...forno
+API running on http://localhost:5001/api/v1
+Low-stock job scheduled: */30 * * * *
 ```
 
-If you configured `PORT=5001`, use `http://localhost:5001/health`
-instead. A successful response contains a status of `ok`.
-
-## 7. Configure and start the frontend
-
-Open a second terminal:
-
-``` bash
-cd forno/client
-npm install
-```
-
-The frontend uses Vite. Start it with:
-
-``` bash
+```bash
+# Terminal 2
+cd client
 npm run dev
 ```
 
-Vite normally serves the local application at:
+Open **http://localhost:5173**.
 
-``` text
-http://localhost:5173
-```
+## 8. Check that everything works
 
-### Frontend API URL
+1. `http://localhost:5001/api/v1/health` shows `{"status":"ok",...}`.
+2. `http://localhost:5173/api/v1/health` shows the same (this proves the proxy works).
+3. The home page loads; **Menu** shows 6 pizzas.
+4. Register an account, open the verification email in Mailtrap, click the link, sign in.
+5. Add a pizza, check out and pay with the test details below; the order appears in **My orders**.
+6. Open `/admin/login`, sign in with the admin account, and see the order in **Orders** and reduced stock in **Inventory**.
 
-The exact frontend API environment-variable name must match the code in
-`client/src/lib/api.js` and `client/src/lib/socket.js`. Check those
-files before creating a frontend `.env` file or setting a Vercel
-variable.
+## 9. Test payment details (Razorpay test mode)
 
-If the code reads a Vite variable, it must use the `VITE_` prefix (for
-example, `VITE_API_URL`). Do not assume that example name is active
-until you confirm the source code. Vite variables are embedded into
-browser code, so never put secrets in them.
+No real money moves. In the payment window use any one of:
 
-If the frontend currently hard-codes a localhost API URL, update the API
-and Socket.io URL configuration to use one shared environment setting
-before deployment.
+| Method | What to do |
+|---|---|
+| **UPI** | Enter `success@razorpay` to succeed, or `failure@razorpay` to fail |
+| **Netbanking** | Choose any bank; on the test page press **Success** or **Failure** |
+| **Card** | Razorpay's published test cards, for example `5267 3181 8797 5449` or `4386 2894 0766 0153`, any future expiry, any 3-digit CVV, then press **Success** |
 
-## 8. Test the local application
+Which methods appear depends on your Razorpay test account settings. If one does not work, try another.
 
-1.  Open `http://localhost:5173`.
-2.  Register a customer using an email address you can access.
-3.  Open the verification email from the configured SMTP inbox and
-    follow the link.
-4.  Sign in as the customer.
-5.  Browse the menu and try the custom pizza builder.
-6.  Add an item to the cart and review checkout.
-7.  Use Razorpay test mode only. Do not use real card or bank details.
-8.  Open `/admin/login` and sign in using the seeded admin account.
-9.  Check inventory, menu management and order management.
-10. Move a paid test order through its next status and confirm that the
-    customer order screen updates.
+## 10. Useful commands
 
-For the complete customer and admin workflow, see
-[user-guide.md](user-guide.md).
+**Server (`server/`)**
 
-## 9. Useful backend commands
+| Command | Purpose |
+|---|---|
+| `npm run dev` | Start with automatic restart on file changes |
+| `npm start` | Start normally (production) |
+| `npm run seed` | Load or refresh the menu and ingredients |
+| `npm run seed:admin` | Create or update the admin account |
+| `npm run job:stock` | Run the low-stock check once, right now |
 
-Run these from `server/`:
+**Client (`client/`)**
 
-  Command                Purpose
-  ---------------------- ----------------------------------
-  `npm run dev`          Start backend with Nodemon
-  `npm start`            Start backend normally
-  `npm run seed`         Seed menu and ingredient data
-  `npm run seed:admin`   Create the admin account
-  `npm run job:stock`    Run the low-stock check manually
+| Command | Purpose |
+|---|---|
+| `npm run dev` | Development server |
+| `npm run build` | Production build into `client/dist` |
+| `npm run preview` | Preview the production build locally |
 
-Run these from `client/`:
+Note: the development server does not reload `.env`. After changing it, stop the server (Ctrl+C) and start it again.
 
-  Command             Purpose
-  ------------------- -------------------------------------------------
-  `npm run dev`       Start Vite development server
-  `npm run build`     Create the production frontend build in `dist/`
-  `npm run preview`   Preview the production build locally
-  `npm run lint`      Run Oxlint
+## 11. Troubleshooting
 
-## 10. Common setup problems
-
-  -----------------------------------------------------------------------
-  Problem                             What to check
-  ----------------------------------- -----------------------------------
-  `Missing environment variables`     Confirm the backend `.env` exists
-                                      and contains `MONGO_URI`,
-                                      `JWT_ACCESS_SECRET` and
-                                      `JWT_REFRESH_SECRET`.
-
-  MongoDB connection fails            Check the URI, database
-                                      user/password, Atlas Network Access
-                                      and URL-encoded password
-                                      characters.
-
-  Transaction/replica-set error       Use an Atlas cluster or a MongoDB
-                                      replica-set deployment.
-
-  Email is not received               Check SMTP host, port, username,
-                                      password, sender setting
-                                      (`EMAIL_FROM`) and the provider's
-                                      sandbox restrictions.
-
-  Frontend cannot reach API           Check the backend port and the API
-                                      base URL in
-                                      `client/src/lib/api.js`.
-
-  Login/refresh fails across origins  Check CORS credentials, cookie
-                                      domain, `SameSite` and `Secure`
-                                      settings. Production frontend and
-                                      backend are on different origins.
-
-  Razorpay checkout does not open     Check the test key ID in the
-                                      frontend configuration and both
-                                      Razorpay keys on the server. Never
-                                      place the secret in the frontend.
-
-  Pizza images do not upload          Check all three Cloudinary values
-                                      and the backend upload route.
-
-  Admin login fails                   Run `npm run seed:admin` against
-                                      the intended database and confirm
-                                      the admin email/password
-                                      environment values.
-  -----------------------------------------------------------------------
-
-## 11. Security reminders
-
--   Never commit `.env`, database credentials, JWT secrets, SMTP
-    passwords, Razorpay secrets or Cloudinary secrets.
--   Never use `VITE_` variables for private credentials.
--   Use test payment keys while developing.
--   Use a unique, strong admin password.
--   Do not share production database access with untrusted people.
--   Back up production data before running seed or maintenance scripts.
-
-For hosting instructions, continue with [deployment.md](deployment.md).
+| Problem | Likely cause and fix |
+|---|---|
+| `ECONNREFUSED 127.0.0.1:27017` | The server is trying a local database. Put your Atlas connection string in `MONGO_URI` |
+| `EADDRINUSE ... 5000` | The port is taken (on a Mac, AirPlay Receiver). Use `PORT=5001` and update the proxy |
+| `ReplicaSetNoPrimary` or `tlsv1 alert internal error` | Your IP is not allowed in Atlas **Network Access**, the cluster is paused, or a VPN is interfering |
+| `bad auth` | Wrong Atlas username or password, or special characters in the password |
+| Emails fail with "Too many emails per second" | The free Mailtrap inbox allows about one email per second; wait a few seconds |
+| "Too many attempts. Please try again in a few minutes." | The login rate limit; wait about 15 minutes or restart the server |
+| `Payments are not configured yet` (503) | Razorpay keys missing in `.env`, or the server was not restarted after adding them |
+| `Payment service is unavailable` (502) | Wrong Razorpay Key Id or Secret; use test keys |
+| Payment window does not open | Check the browser console; confirm the Key Id belongs to the same Razorpay account as the secret |
+| Black screen on a page | Open the browser console (F12) and read the first red error; it names the file and line |
+| Signed out after 15 minutes | The server restarted or the refresh cookie was blocked; sign in again |
+| Low-stock email does not arrive | Run `npm run job:stock`; check that an item is below its minimum and that `lastAlertAt` is empty or older than 24 hours |
+| Cron value ignored | Keep `LOW_STOCK_CRON` in quotes in `.env` |

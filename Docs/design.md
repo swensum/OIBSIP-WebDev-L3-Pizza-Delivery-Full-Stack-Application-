@@ -76,7 +76,7 @@ Colours are defined once as design tokens (in `client/src/index.css`) and used e
 
 | Where | Motion |
 |---|---|
-| Landing page | Hero fades in; the pizza rotates slowly |
+| Landing page | A pizza builds itself in a loop in the hero (dough, sauce, cheese, toppings); floating ingredient chips; a scrolling ticker; sections fade in while scrolling; the tracker demo steps through the order statuses |
 | Tabs and size pickers | Highlight slides between options (spring) |
 | Builder | Steps slide; the pizza is built piece by piece |
 | Order tracker | The progress line fills; the current step pulses |
@@ -100,7 +100,7 @@ All motion is switched off or shortened for users who enabled "reduce motion" in
 
 | Route | Screen | Purpose |
 |---|---|---|
-| `/` | Landing | Introduce the product, "How it works", calls to action |
+| `/` | Landing | Hero with a self-building pizza, ticker, "endless choice" numbers and house favourites taken from the live menu, the four builder steps with the real ingredients, "How it works", a live-tracking demo, feature highlights, FAQ and a final call to action |
 | `/login` | Sign in | Customer login |
 | `/register` | Create account | Registration with live password rules |
 | `/verify-email` | Check your inbox | Shown after registering, with a resend timer |

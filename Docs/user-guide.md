@@ -1,400 +1,178 @@
-# Forno User Guide
+# User Guide
 
 **Version 1.0 · Last updated 22 December 2026**
 
-This guide explains how to use Forno as a customer and as a shop
-administrator. It is written for a demonstration and for staff learning
-the main workflows.
+How to use Forno as a **customer** and as an **admin**, followed by a ready-made **demo script** for showing the whole product in about ten minutes.
 
-## 1. Getting started
+---
 
-Open the Forno website in a modern browser. The landing page introduces
-the service and provides access to customer registration and sign-in.
+# Part 1: Customer guide
 
-Forno has two roles:
+## 1. Create an account
 
--   **Customer:** creates an account, browses pizzas, places orders and
-    tracks them.
--   **Admin:** signs in through a separate admin login and manages the
-    menu, stock and orders.
+1. Open the website and choose **Sign in → Create an account** (or "Create a free account" on the home page).
+2. Enter your name, email and a password. The password needs at least 8 characters, a letter and a number. A checklist turns green as you type.
+3. You land on **Check your inbox**. Open the email and click **Verify my email**.
+4. Did not get the email? Press **Resend email** (available after a short countdown).
+5. Sign in. You cannot sign in until your email is verified.
 
-Admin accounts are created by the setup/seed script. Customers cannot
-create an admin account through registration.
+**Forgot your password?** On the sign-in page choose **Forgot password?**, enter your email and use the link you receive. A reset link works **once** and for **one hour**. If you open it again, the page tells you it has expired and offers a new link.
 
-## 2. Customer guide
+## 2. Find a pizza
 
-### 2.1 Create an account
+The **Dashboard** shows the house menu.
 
-1.  Open the registration page.
-2.  Enter your name, email address and password.
-3.  Follow the password requirements shown on the form. The password
-    must be at least 8 characters and include a letter and a number.
-4.  Submit the form.
-5.  Open the verification email sent to your address.
-6.  Follow the verification link.
+- Filter with **All, Veg, Spicy** or **Bestsellers**. The highlight follows your cursor.
+- Use the **search box** at the top to search by name or description.
+- Choose a size (**S, M, L**) on a card; the price changes with the size.
+- A pizza marked **Sold out** cannot be added until the kitchen restocks.
 
-The verification link is valid for 24 hours. If it expires, use the
-resend-verification option on the verification screen.
+Press the cart button on a card to add the pizza. A message confirms it and the number on the cart icon goes up.
 
-You cannot sign in until your email address is verified.
+## 3. Build your own pizza
 
-### 2.2 Sign in
+Open **Build your own** from the sidebar.
 
-1.  Open the customer login page.
-2.  Enter your registered email and password.
-3.  Submit the form.
+1. **Base:** pick one of five.
+2. **Sauce:** pick one of five.
+3. **Cheese:** pick one.
+4. **Vegetables:** pick as many as you like, or none.
 
-Forno keeps the customer signed in across a page refresh when the
-refresh session is still valid. The access token is short-lived and is
-renewed by the application.
+On the side, an animated pizza is built as you choose, with a running total. You can go back to an earlier step using the step numbers at the top. Items that are out of stock are greyed out. On the last step press **Add to cart**.
 
-If you cannot remember your password, use **Forgot password**.
+## 4. Check out
 
-### 2.3 Reset a forgotten password
+1. Press the **cart icon** to open your cart. Change quantities or remove items. Press **Go to checkout**.
+2. On **Order summary** choose **Delivery** or **Pickup**.
+3. Enter your name and a 10-digit phone number. For delivery, enter the full address. You can leave a note for the kitchen (for example "less spicy").
+4. Check the price details: subtotal, tax, delivery fee (delivery only) and total.
+5. Press **Pay securely**. The payment window opens.
 
-1.  Open the Forgot Password page.
-2.  Enter the email address associated with your account.
-3.  Submit the request.
-4.  Open the password-reset email.
-5.  Follow the link and choose a new password.
+**Paying in test mode:** no real money is used. Choose UPI and enter `success@razorpay`, or choose Netbanking and press **Success**. (`failure@razorpay` or the **Failure** button shows what a failed payment looks like.)
 
-The reset link is single-use and expires after one hour. If it expires
-or has already been used, request another reset link.
+If you close the payment window, nothing is charged and your cart is kept.
 
-### 2.4 Browse the pizza menu
+## 5. Track your order
 
-After signing in, open the customer dashboard.
+After paying you arrive on **My orders**. Your order shows a progress tracker:
 
-You can:
+**Order Received → In Kitchen → Sent to Delivery** (and then *Delivered*, when it moves to **Past orders**)
 
--   Browse available house pizzas.
--   Search by pizza name or description.
--   Filter by categories such as Veg, Spicy and Bestseller.
--   Review descriptions, tags and prices.
--   Choose Small, Medium or Large where available.
--   Add an available pizza to your cart.
+You do not need to refresh. When the kitchen moves your order forward, the tracker updates and a short message appears. For **Pickup** orders the last step reads "Ready for pickup".
 
-A pizza is marked **Sold out** when one or more ingredients in its
-recipe are unavailable or inactive. Sold-out pizzas cannot be added to
-the cart.
+## 6. Your profile
 
-### 2.5 Build a custom pizza
+Open **Profile** from the sidebar (or press your initial in the top bar).
 
-Open **Build Your Pizza** from the customer app.
+- See your name, whether your email is verified, when you joined, your number of orders and total spent.
+- **Edit name:** open *Personal information*, change it and save.
+- **Change password:** open *Password & security*. Enter your current password and the new one twice. Other devices are signed out.
+- **Sign out** at the bottom of the page.
 
-Complete the builder steps:
+## 7. Other
 
-1.  **Base:** choose one of the available bases.
-2.  **Sauce:** choose one sauce.
-3.  **Cheese:** choose one cheese.
-4.  **Vegetables:** select any vegetables you want. This step is
-    optional and supports multiple selections.
+- The **sun / moon** button switches between light and dark mode; your choice is remembered.
+- On a phone, the sidebar becomes a tab bar at the bottom of the screen.
 
-The animated pizza preview changes as you make selections, and the
-displayed price updates.
+---
 
-Ingredients that are out of stock are visible but cannot be selected.
-When your choices are complete, add the custom pizza to your cart.
+# Part 2: Admin guide
 
-### 2.6 Review the cart
+## 1. Sign in
 
-Open the cart using the cart control.
+Go to **`/admin/login`** (for example `https://your-site/admin/login`). This page is not linked from the customer pages, so share the address only with staff. Use the admin email and password. Customers cannot sign in here, and admins cannot sign in through the customer page.
 
-From the cart, you can:
+The admin area has three sections in the sidebar: **Inventory**, **Menu** and **Orders**.
 
--   Review the pizzas and selected options.
--   Increase or decrease quantities.
--   Remove an item.
--   Continue to checkout.
+## 2. Orders
 
-**Important:** The current cart is stored in memory. Refreshing the page
-clears it, so complete checkout before refreshing or closing the page.
+This is the day-to-day screen.
 
-### 2.7 Checkout and payment
+- **Summary cards:** New orders, In kitchen, On delivery and today's sales.
+- **Tabs:** Active, New, Kitchen, Delivery, Delivered, All. Counts show in brackets. The oldest order is shown first in the working tabs, like a kitchen queue.
+- **Each order card shows:** the order number and time, the customer's name, a tap-to-call phone number, the address (for delivery), the kitchen note in a highlighted box, the items, the total and that it was paid online.
+- **One button moves it forward:**
 
-1.  Continue from the cart to checkout.
-2.  Choose **Delivery** or **Pickup**.
-3.  Enter the required contact details.
-4.  For delivery, provide a valid delivery address.
-5.  Enter a 10-digit phone number.
-6.  Review the item subtotal, tax, delivery fee (if applicable) and
-    final total.
-7.  Continue to Razorpay checkout and complete the payment flow.
+| Current status | Button | Next status |
+|---|---|---|
+| New (Order Received) | **Start cooking** | In Kitchen |
+| In Kitchen | **Send to delivery** (pickup: **Ready for pickup**) | Sent to Delivery |
+| Sent to Delivery | **Mark delivered** (pickup: **Mark picked up**) | Delivered |
 
-The server calculates the authoritative prices using database values.
-The price shown in the browser is for review; the browser cannot choose
-the final order total.
+The customer's screen updates **instantly**. Steps cannot be skipped.
 
-The default business settings documented for Version 1.0 are 5% tax and
-a ₹40 delivery fee for delivery orders. Pickup has no delivery fee.
-These values may be changed in the database by an authorised operator.
+- **New order alerts:** when a customer pays, a "New order" message appears, the card pops in at the top, and a red badge on **Orders** in the sidebar counts orders waiting to be started.
 
-**Payment environment:** The documented project is configured for
-Razorpay test mode. A test payment does not transfer real money. During
-a demonstration, use Razorpay's test payment options and never enter
-real payment credentials.
+## 3. Inventory
 
-After successful payment verification, the order is confirmed, stock is
-deducted and the customer is taken to My Orders.
+Shows every base, sauce, cheese and vegetable.
 
-### 2.8 Track an order
+- **Summary cards:** total items, low stock, out of stock, hidden.
+- **Filters:** by type, and **Low stock only**. Items needing attention appear first.
+- **Each card shows:** the amount in stock, a bar with a mark at the minimum level, and a status (**In stock, Low stock, Out of stock**).
+- **Quick buttons:** **−10**, **+10**, **+50**. These are safe to use while orders are arriving.
+- **Edit (pencil icon):**
+  - *Stock (exact number):* set the exact count, for example after a stock take.
+  - *Minimum stock:* the level below which you receive a low-stock email.
+  - *Price*, *name* and *emoji*.
+  - *Show on the customer menu:* switch off to hide the item without deleting it. Pizzas that need it show as sold out.
+- **Add ingredient:** choose its type, name, price, starting stock and minimum. It appears for customers in the builder straight away.
 
-Open **My Orders**.
+**Automatic stock:** every paid order reduces the stock of each ingredient used (one unit of each ingredient per pizza).
 
-The order tracker displays the current progress:
+**Low-stock email:** about every 30 minutes the system checks the stock. If something is below its minimum, you receive **one email** listing all low items. Each item is reported once, then again only after it was restocked and dropped again (or after 24 hours).
 
-1.  **Order Received**
-2.  **In Kitchen**
-3.  **Sent to Delivery**
-4.  **Delivered**
+## 4. Menu
 
-The admin advances the order through the workflow. The customer screen
-receives status updates through Socket.io; a 30-second polling fallback
-also refreshes the order data.
+Manage the house pizzas customers see on their dashboard.
 
-You may see a short notification when an order status changes.
+- **Each card shows:** photo, status (**Available, Sold out, Hidden**), tags, description, recipe, S/M/L prices and an **On the menu** switch.
+- **Hide / show:** use the switch on the card. Hidden pizzas disappear from the customer menu but keep their history.
+- **Edit (pencil icon):** change the name, description, tags (Veg, Spicy, Bestseller), prices, recipe (base, sauce, cheese, vegetables) and photo. A live pizza shows the recipe as you pick it.
+- **Add pizza:** fill in the same form. The new pizza uses the stock of its recipe when ordered.
+- **Photo:** choose a JPG, PNG or WebP image up to 5 MB. It uploads when you save. A preview is shown in the form.
 
-Unpaid pending orders are not displayed in the customer's confirmed
-order list.
+## 5. Things done outside the screens
 
-### 2.9 Manage your profile
+| Task | How |
+|---|---|
+| Change tax percent, delivery fee or the alert email address | Edit the `settings` document in the database (Atlas → Browse Collections) |
+| Add another admin | A developer sets a new `ADMIN_EMAIL` and `ADMIN_PASSWORD` and runs `npm run seed:admin` |
+| Reset the admin password | A developer changes `ADMIN_PASSWORD` and runs `npm run seed:admin` |
 
-Open **Profile** to:
+---
 
--   View your account details.
--   Change your name.
--   Change your password.
--   Sign out.
+# Part 3: Demo script (about 10 minutes)
 
-Use a strong password and do not share your login details.
+Use two browser windows: one normal window for the **customer** and one private window for the **admin**. Have Mailtrap open in a third tab.
 
-## 3. Admin guide
+| # | Where | Do this | What to point out |
+|---|---|---|---|
+| 1 | Customer | Open the home page and scroll | The landing page, live menu and "how it works" |
+| 2 | Customer | Create an account | Live password checklist |
+| 3 | Mailtrap | Open the verification email, click the link | "Email verified" page (checklist: registration with email verification) |
+| 4 | Customer | Sign in | JWT login; stays signed in on refresh |
+| 5 | Customer | Dashboard: use the Veg filter and search | Sizes, prices, sold-out handling |
+| 6 | Customer | Build your own pizza, all four steps | Animated pizza, live price, out-of-stock items disabled |
+| 7 | Customer | Add to cart, open the cart, go to checkout | Order summary with the price breakdown **before** payment |
+| 8 | Admin | Open Inventory in the private window; note the stock of the chosen base | Stock cards, thresholds |
+| 9 | Customer | Fill in details, press Pay, use `success@razorpay` | Razorpay checkout in test mode; "Success" confirms the order |
+| 10 | Customer | Land on My orders | Status "Order Received" |
+| 11 | Admin | A "New order" alert appears; open Orders | Live arrival, customer details, kitchen note |
+| 12 | Admin | Inventory: compare stock with step 8 | Stock was reduced automatically |
+| 13 | Admin | Press **Start cooking**; keep both windows visible | The customer's tracker moves to **In Kitchen** instantly |
+| 14 | Admin | Press **Send to delivery**, then **Mark delivered** | Real-time status; the order moves to Past orders |
+| 15 | Admin | Inventory: edit an ingredient, set stock below its minimum | Manual stock update, **Low** badge |
+| 16 | Terminal | Run `npm run job:stock` (or wait for the schedule) | The low-stock email arrives in Mailtrap (scheduled job) |
+| 17 | Admin | Menu: edit a price or hide a pizza, then refresh the customer dashboard | Menu changes without a developer |
+| 18 | Customer | Profile: change the name | Account management |
 
-### 3.1 Sign in as an admin
+## Frequently asked questions
 
-1.  Open `/admin/login` on the Forno website.
-2.  Enter the admin email and password created by the admin seed script.
-3.  Submit the form.
+**Why can't I add a pizza to the cart?** It is sold out: one of its ingredients ran out or was hidden. Restock it in Inventory.
 
-There is no public admin registration page. If the account has not been
-created, a developer must configure the backend environment and run the
-admin seed script against the correct database.
+**A customer says they paid but see no order.** Check the admin **Orders** page and the Razorpay dashboard. If the payment is captured but the order is missing, the customer probably closed the browser before confirmation. See the first item in the roadmap in [deployment.md](deployment.md) (webhook), and refund or enter the order manually for now.
 
-Do not use the sample credentials from `.env.example` on a public or
-production deployment.
+**Can an order be cancelled?** There is no cancel button yet. Cancellation with automatic refund and restock is on the roadmap.
 
-### 3.2 Understand the admin dashboard
-
-The admin area provides three main workspaces:
-
--   **Inventory:** ingredients, quantities, low-stock thresholds and
-    manual stock adjustments.
--   **Menu:** house pizzas, their descriptions, tags, prices, recipes
-    and images.
--   **Orders:** paid orders, customer details, order contents and status
-    progression.
-
-### 3.3 Manage inventory
-
-Open **Inventory**.
-
-You can:
-
--   View ingredients grouped by type: bases, sauces, cheeses and
-    vegetables.
--   Filter by ingredient type.
--   Show only low-stock ingredients.
--   Add a new ingredient.
--   Edit ingredient details.
--   Update the stock quantity.
--   Change the minimum stock threshold.
--   Hide or show an ingredient.
-
-The stock controls support adding or removing quantities and setting an
-exact stock amount. Do not remove more stock than is available.
-
-**How low-stock alerts work:** Each ingredient has a threshold. When its
-stock drops below that threshold, the scheduled job can include it in a
-low-stock email digest. The default job schedule is every 30 minutes. An
-item is not repeatedly emailed on every run; the alert logic applies a
-repeat interval.
-
-The low-stock job runs inside the backend process. It requires the
-backend to remain running.
-
-### 3.4 Manage the menu
-
-Open **Menu**.
-
-For a house pizza, the admin can:
-
--   Add a pizza.
--   Edit its name and description.
--   Edit tags.
--   Set Small, Medium and Large prices.
--   Select its base, sauce, cheese and vegetable recipe.
--   Upload or change its image.
--   Hide or show it.
-
-Use the image upload control to select an appropriate JPG, PNG or WebP
-image. The image is uploaded to Cloudinary and the returned image URL is
-saved with the pizza.
-
-Hiding a pizza or ingredient is preferred to deleting it because
-historical orders need to retain the details of what was sold.
-
-### 3.5 Manage orders
-
-Open **Orders**.
-
-The order list shows paid orders and excludes unpaid pending-payment
-records. Each order includes customer details, items, totals and its
-current status.
-
-When an order is ready to progress, use the action button on its order
-card to move it to the next valid status.
-
-The documented status progression is:
-
-`received → kitchen → delivery → delivered`
-
-The system prevents skipping a step. The customer receives the updated
-status through the live connection.
-
-**Important limitation:** Admin cancellation with automatic refund and
-stock restoration is not implemented in Version 1.0. Do not promise that
-the admin interface can automatically cancel and refund an order.
-
-### 3.6 Settings not managed in the admin interface
-
-The following values are stored in the database rather than exposed
-through an admin settings screen:
-
--   Tax percentage.
--   Delivery fee.
--   Low-stock alert email.
-
-A developer or authorised database operator must change these values in
-the `settings` collection. Take care when editing production settings.
-
-## 4. Ready-made demonstration script
-
-This script can be used to demonstrate the main project requirements to
-a client or reviewer. Use a development or staging deployment with test
-data and Razorpay test mode.
-
-### Preparation
-
-Before the demonstration:
-
--   Confirm the backend and frontend are running.
--   Confirm MongoDB, SMTP and Cloudinary are configured.
--   Run the menu/ingredient seed script if the demonstration database is
-    empty.
--   Create the admin account using the seed script.
--   Keep access to the customer email inbox and Mailtrap/test email
-    inbox.
--   Confirm Razorpay test keys are configured.
--   Make sure the database contains sufficient ingredient stock.
-
-### Demonstration flow
-
-  -----------------------------------------------------------------------
-  Step                    Action                  What to show
-  ----------------------- ----------------------- -----------------------
-  1                       Open the landing page   Responsive design and
-                                                  customer entry point
-
-  2                       Register a new customer Registration validation
-
-  3                       Open the verification   Email verification flow
-                          email                   
-
-  4                       Sign in as the customer Authentication and
-                                                  customer dashboard
-
-  5                       Search/filter the menu  Menu browsing and
-                                                  filters
-
-  6                       Open the custom builder Base, sauce, cheese and
-                                                  multiple vegetable
-                                                  choices; animated
-                                                  preview
-
-  7                       Add a pizza to the cart Cart quantity and item
-                                                  management
-
-  8                       Continue to checkout    Delivery/pickup,
-                                                  contact validation and
-                                                  price breakdown
-
-  9                       Complete a Razorpay     Test-mode payment
-                          test payment            confirmation
-
-  10                      Open My Orders          Confirmed order and
-                                                  current tracking status
-
-  11                      Open a separate admin   Admin login is separate
-                          session/browser         from customer
-                                                  registration
-
-  12                      Open Inventory          Ingredient stock and
-                                                  threshold management
-
-  13                      Open Menu               Add/edit/hide a house
-                                                  pizza and upload an
-                                                  image
-
-  14                      Open Orders             View the new paid order
-                                                  and customer details
-
-  15                      Advance the order       Show the status update
-                          status                  on the customer screen
-
-  16                      Run or wait for the     Demonstrate the alert
-                          low-stock job           flow using a test
-                                                  threshold and inbox
-  -----------------------------------------------------------------------
-
-For the clearest live-tracking demonstration, keep the customer order
-screen open in one browser and the admin order screen open in another.
-Advance the order from the admin screen and show the customer screen
-updating.
-
-## 5. Important limitations to explain during a demo
-
-Be transparent about the following Version 1.0 limitations:
-
--   The cart is cleared by a page refresh.
--   Razorpay webhook recovery is not implemented; a payment made just
-    before the customer closes the browser may not be automatically
-    confirmed by the application.
--   Unpaid pending orders are not automatically cleaned up.
--   Automatic admin cancellation, refund and stock restoration are not
-    implemented.
--   Tax, delivery fee and alert email are not editable in the admin UI.
--   The customer notification bell is a placeholder.
--   There is no automated test suite; the project was checked manually.
-
-Do not demonstrate real-money payments or describe test-mode payments as
-live transactions.
-
-## 6. Quick reference
-
-  Task                    Where
-  ----------------------- --------------------
-  Customer registration   `/register`
-  Customer login          `/login`
-  Forgot password         `/forgot-password`
-  Customer dashboard      `/app`
-  Custom pizza builder    `/app/build`
-  Checkout                `/app/checkout`
-  My Orders               `/app/orders`
-  Customer profile        `/app/profile`
-  Admin login             `/admin/login`
-  Admin inventory         `/admin/inventory`
-  Admin menu              `/admin/menu`
-  Admin orders            `/admin/orders`
-
-For local installation, see [setup.md](setup.md). For deployment and
-launch readiness, see [deployment.md](deployment.md).
+**Where do I see the money?** In the Razorpay dashboard. The Orders page shows today's sales as a quick figure.
